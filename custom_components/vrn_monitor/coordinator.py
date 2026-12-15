@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_OFF
@@ -28,7 +29,7 @@ from .const import (
     SUBENTRY_TRIP,
     UPDATE_INTERVAL,
 )
-from .vrn import Trip, in_window, parse_departure
+from .vrn import Trip, in_window, parse_departure, trip_status
 
 type VrnConfigEntry = ConfigEntry[VrnCoordinator]
 
@@ -62,6 +63,8 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
             sub.subentry_id: trip_from_subentry(dict(sub.data))
             for sub in entry.get_subentries_of_type(SUBENTRY_TRIP)
         }
+        # subentry_id -> estimate seen at the last check; keeps the window open while a bus is late
+        self.last_estimated: dict[str, datetime] = {}
 
     @property
     def window_min(self) -> int:
@@ -79,7 +82,13 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         data = VrnData(now=dt_util.now(), active=self._active())
         if not data.active:
             return data
-        stops = sorted({t.stop_id for t in self.trips.values() if in_window(t, data.now, self.window_min)})
+        stops = sorted(
+            {
+                trip.stop_id
+                for sub_id, trip in self.trips.items()
+                if in_window(trip, data.now, self.window_min, last_estimated=self.last_estimated.get(sub_id))
+            }
+        )
         results = await asyncio.gather(*(self.client.departures(s) for s in stops), return_exceptions=True)
         for stop_id, res in zip(stops, results, strict=True):
             if isinstance(res, VrnApiError):
@@ -88,4 +97,23 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
                 raise res
             else:
                 data.departures[stop_id] = res
+        for sub_id in self.trips:
+            if estimated := self._status(sub_id, data)["estimated"]:
+                self.last_estimated[sub_id] = datetime.fromisoformat(estimated)
         return data
+
+    def trip_status(self, subentry_id: str) -> dict[str, Any]:
+        """Current status of one trip, from the last update."""
+        return self._status(subentry_id, self.data)
+
+    def _status(self, subentry_id: str, data: VrnData) -> dict[str, Any]:
+        trip = self.trips[subentry_id]
+        return trip_status(
+            trip,
+            data.now,
+            window_min=self.window_min,
+            active=data.active,
+            dm=data.departures.get(trip.stop_id),
+            error=data.errors.get(trip.stop_id),
+            last_estimated=self.last_estimated.get(subentry_id),
+        )

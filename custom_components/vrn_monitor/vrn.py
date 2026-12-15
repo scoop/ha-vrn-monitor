@@ -23,6 +23,10 @@ STATUSES = [ON_TIME, DELAYED, CANCELLED, NO_REALTIME, NOT_FOUND, API_ERROR, INAC
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]  # index = date.weekday()
 
+# a late bus is watched until AFTER_ESTIMATE past its last estimate, at most MAX_OVERTIME past plan
+AFTER_ESTIMATE = timedelta(minutes=3)
+MAX_OVERTIME = timedelta(minutes=30)
+
 # hints[].type without meaning for the trip status
 IGNORED_HINT_TYPES = {"VehicleType"}
 
@@ -52,13 +56,24 @@ def is_check_day(trip: Trip, day: date) -> bool:
     return DAYS[day.weekday()] in trip.days
 
 
-def in_window(trip: Trip, now: datetime, window_min: int) -> bool:
-    """True from window_min minutes before the planned departure up to the departure, on trip days."""
+def window_end(planned: datetime, last_estimated: datetime | None) -> datetime:
+    """The planned departure, or, while the bus was last seen late, the estimate plus a margin (capped)."""
+    if last_estimated is None or last_estimated <= planned:
+        return planned
+    return min(last_estimated + AFTER_ESTIMATE, planned + MAX_OVERTIME)
+
+
+def in_window(trip: Trip, now: datetime, window_min: int, *, last_estimated: datetime | None = None) -> bool:
+    """True from window_min minutes before the planned departure until it, on trip days.
+
+    `last_estimated` (the estimate seen at the last check) keeps the window open past the planned
+    time while the bus is late.
+    """
     now = now.astimezone(TZ)
     if not is_check_day(trip, now.date()):
         return False
     planned = planned_at(trip, now.date())
-    return planned - timedelta(minutes=window_min) <= now <= planned
+    return planned - timedelta(minutes=window_min) <= now <= window_end(planned, last_estimated)
 
 
 # --- response parsing ------------------------------------------------------------------------
@@ -143,8 +158,12 @@ def trip_status(
     active: bool,
     dm: dict | None = None,
     error: str | None = None,
+    last_estimated: datetime | None = None,
 ) -> dict:
-    """Status of a trip at `now`. `dm` is the departure monitor response for the trip's stop."""
+    """Status of a trip at `now`. `dm` is the departure monitor response for the trip's stop.
+
+    `last_estimated`: estimate from the previous check, see `in_window`.
+    """
     now = now.astimezone(TZ).replace(microsecond=0)
     planned = planned_at(trip, now.date())
     common = dict(
@@ -154,14 +173,15 @@ def trip_status(
         checked_at=_local_iso(now),
         planned=_local_iso(planned) if is_check_day(trip, now.date()) else None,
     )
-    if not active or not in_window(trip, now, window_min):
+    if not active or not in_window(trip, now, window_min, last_estimated=last_estimated):
         return _result(INACTIVE, **common)
     if error is not None or dm is None:
         return _result(API_ERROR, error=error or "no data", **common)
 
     event = find_event(dm, line=trip.line, platform=trip.platform, planned=planned)
     if event is None:
-        return _result(NOT_FOUND, **common)
+        # after the planned time a missing trip has departed
+        return _result(INACTIVE if now > planned else NOT_FOUND, **common)
 
     common["destination"] = ((event.get("transportation") or {}).get("destination") or {}).get("name")
     common["hints"] = event_hints(event)

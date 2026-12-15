@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, SUBENTRY_TRIP
 from .coordinator import VrnConfigEntry, VrnCoordinator
-from .vrn import STATUSES, trip_status
+from .vrn import STATUSES
 
 
 async def async_setup_entry(
@@ -46,16 +46,7 @@ class VrnTripSensor(CoordinatorEntity[VrnCoordinator], SensorEntity):
         )
 
     def _status(self) -> dict[str, Any]:
-        data = self.coordinator.data
-        trip = self.coordinator.trips[self._subentry_id]
-        return trip_status(
-            trip,
-            data.now,
-            window_min=self.coordinator.window_min,
-            active=data.active,
-            dm=data.departures.get(trip.stop_id),
-            error=data.errors.get(trip.stop_id),
-        )
+        return self.coordinator.trip_status(self._subentry_id)
 
     @property
     def native_value(self) -> str:

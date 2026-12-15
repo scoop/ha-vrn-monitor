@@ -20,7 +20,7 @@
           "active_entity": "Only check while this entity is on"
         },
         "data_description": {
-          "window_before_min": "The API is only polled from this many minutes before the planned departure until the departure.",
+          "window_before_min": "The API is only polled from this many minutes before the planned departure until the departure (while the bus is late, until shortly after its estimate).",
           "active_entity": "Holiday switch: e.g. an input_boolean or workday sensor. While it is off, all trips are inactive."
         }
       }

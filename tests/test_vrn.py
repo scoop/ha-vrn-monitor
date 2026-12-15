@@ -163,6 +163,41 @@ def test_trip_only_on_its_weekdays():
     assert in_window(trip("RNV 4", "B", 13, 37, days=("mon",)), at(15, 13, 0), 45) is False
 
 
+# a delayed bus keeps the window open past the planned time
+EST_0832 = at(15, 8, 32)  # last known estimate for the 08:19 trip (+13)
+
+
+@pytest.mark.parametrize(
+    ("now", "last_estimated", "expected"),
+    [
+        (at(15, 8, 25), EST_0832, True),  # planned passed, bus still expected
+        (at(15, 8, 35), EST_0832, True),  # up to 3 min after the estimate
+        (at(15, 8, 35, 1), EST_0832, False),
+        (at(15, 8, 20), at(15, 8, 19), False),  # on time: window ends at planned
+        (at(15, 8, 20), at(14, 8, 40), False),  # estimate from yesterday's run
+        (at(15, 8, 49), at(15, 9, 30), True),  # capped at planned + 30 min
+        (at(15, 8, 49, 1), at(15, 9, 30), False),
+    ],
+)
+def test_window_extends_while_delayed(now, last_estimated, expected):
+    assert in_window(trip("RNV 4", "B", 8, 19), now, 45, last_estimated=last_estimated) is expected
+
+
+def test_delayed_trip_after_planned_time(fixture):
+    # RNV 7 planned 11:48, estimate 11:50:30
+    t = trip("RNV 7", "A", 11, 48)
+    r = status(fixture, t, now=at(15, 11, 49), last_estimated=at(15, 11, 50, 30))
+    assert (r["status"], r["delay_min"]) == ("delayed", 2)
+    r = status(fixture, t, now=at(15, 11, 49))  # without a known delay the window closed at 11:48
+    assert r["status"] == "inactive"
+
+
+def test_departed_trip_after_planned_time_is_inactive(fixture):
+    # bus left: it is no longer in the departure list
+    r = status(fixture, trip("RNV 7", "A", 11, 47), now=at(15, 11, 49), last_estimated=at(15, 11, 50))
+    assert r["status"] == "inactive"
+
+
 def test_outside_window_is_inactive(fixture):
     r = status(fixture, trip("RNV 3", "C", 11, 46), now=at(15, 9, 0), window_min=45, dm=None)
     assert r["status"] == "inactive"

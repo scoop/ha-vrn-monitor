@@ -45,16 +45,18 @@ triggers:
     entity_id: !input trips
 
 conditions:
-  # nur beim Eintritt in einen kritischen Zustand oder beim Wechsel delayed -> cancelled
+  # nur beim Eintritt in einen kritischen Zustand oder beim Wechsel delayed -> cancelled;
+  # nicht nach "unavailable"/"unknown" (Neuladen nach Konfigurationsänderung, HA-Start)
   - condition: template
     value_template: >
       {% set n = trigger.to_state %}
       {% set o = trigger.from_state %}
+      {% set reloaded = o is not none and o.state in ['unavailable', 'unknown'] %}
       {% set bad_n = n is not none and (n.state == 'cancelled'
          or (n.state == 'delayed' and n.attributes.delay_min | int(0) >= threshold)) %}
       {% set bad_o = o is not none and (o.state == 'cancelled'
          or (o.state == 'delayed' and o.attributes.delay_min | int(0) >= threshold)) %}
-      {{ bad_n and (not bad_o or n.state != o.state) }}
+      {{ bad_n and not reloaded and (not bad_o or n.state != o.state) }}
 
 actions:
   - device_id: !input notify_device

@@ -103,6 +103,20 @@ async def test_window_opening_starts_polling(hass: HomeAssistant, aioclient_mock
     assert aioclient_mock.call_count == 1
 
 
+async def test_delayed_trip_watched_past_planned_time(
+    hass: HomeAssistant, aioclient_mock, fixture, freezer, at
+):
+    at("11:47")  # RNV 7 planned 11:48, estimate 11:50:30
+    aioclient_mock.get(DM_URL, json=fixture(DM))
+    entry = await setup(hass, trip("RNV 7", "A", "11:48"))
+    assert state_of(hass, entry, "RNV 7 11:48").state == "delayed"
+
+    for expected_state, expected_calls in (("delayed", 2), ("delayed", 3), ("inactive", 3)):
+        await next_poll(hass, freezer)  # 11:49:30, 11:52:00, 11:54:30 (estimate + 3 min = 11:53:30)
+        assert state_of(hass, entry, "RNV 7 11:48").state == expected_state
+        assert aioclient_mock.call_count == expected_calls
+
+
 async def test_one_request_per_stop(hass: HomeAssistant, aioclient_mock, fixture, at):
     at("11:40")
     aioclient_mock.get(DM_URL, json=fixture(DM))

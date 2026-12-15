@@ -47,7 +47,9 @@ def s(state, delay=None):
         (s("delayed", 6), s("cancelled"), True),  # escalation
         (s("cancelled"), s("cancelled"), False),  # only checked_at changed
         (s("on_time", 0), s("delayed", 4), False),  # below threshold
-        (None, s("cancelled"), True),  # HA start
+        (None, s("cancelled"), True),  # trip just added
+        (s("unavailable"), s("delayed", 6), False),  # reload after a config change
+        (s("unknown"), s("cancelled"), False),
         (s("delayed", 9), s("inactive"), False),
     ],
 )

@@ -20,7 +20,7 @@
           "active_entity": "Nur prüfen, solange diese Entität an ist"
         },
         "data_description": {
-          "window_before_min": "Die API wird nur ab so vielen Minuten vor der planmäßigen Abfahrt bis zur Abfahrt abgefragt.",
+          "window_before_min": "Die API wird nur ab so vielen Minuten vor der planmäßigen Abfahrt bis zur Abfahrt abgefragt (ist der Bus verspätet, bis kurz nach der Prognose).",
           "active_entity": "Ferien-Schalter: z. B. ein input_boolean oder Arbeitstag-Sensor. Ist er aus, sind alle Fahrten inaktiv."
         }
       }

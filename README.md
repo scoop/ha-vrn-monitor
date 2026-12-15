@@ -47,7 +47,7 @@ Jede Fahrt wird ein eigenes Gerät mit einem Sensor `…_status`. Fahrten lassen
 | `no_realtime` | Keine Echtzeit | Fahrt im Fahrplan, aber (noch) keine Prognose. **Nie als pünktlich gewertet.** |
 | `not_found` | Nicht gefunden | Fahrt nicht in den Abfahrten der Haltestelle |
 | `api_error` | API-Fehler | Abfrage fehlgeschlagen, Details in `error` |
-| `inactive` | Inaktiv | Außerhalb des Prüffensters, kein Prüftag oder Ferien-Schalter aus |
+| `inactive` | Inaktiv | Außerhalb des Prüffensters, kein Prüftag, Ferien-Schalter aus oder Bus abgefahren |
 
 Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `destination`,
 `checked_at`, `error`, `hints` (Hinweistexte der Fahrt, z. B. Umleitung).
@@ -57,6 +57,9 @@ Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `des
 ## Abfragen
 
 - Nur innerhalb des Prüffensters, alle 150 s.
+- Das Fenster endet zur planmäßigen Abfahrt. Ist der Bus bei der letzten Abfrage verspätet, wird weiter
+  geprüft bis 3 min nach der Prognose, höchstens 30 min nach Plan. Ist die Fahrt dann nicht mehr in
+  der Abfahrtsliste, ist der Bus weg und der Sensor wird `inactive`.
 - Pro Haltestelle eine Abfrage, egal wie viele Fahrten dort beobachtet werden.
 - Der VRN erlaubt 2.500 Anfragen pro Stunde; selbst zehn Haltestellen gleichzeitig liegen bei 240/h.
 
@@ -67,7 +70,8 @@ Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `des
 Eingaben: Fahrten (Status-Sensoren), Schwelle in Minuten (Standard 5), Mobile-App-Gerät.
 Gepusht wird beim Eintritt in *Verspätet ≥ Schwelle* oder *Fällt aus* und beim Wechsel von
 *Verspätet* zu *Fällt aus*. Steigt eine bereits gemeldete Verspätung weiter, kommt keine neue
-Nachricht.
+Nachricht. Nach einem Neuladen der Integration (Konfigurationsänderung) oder einem HA-Neustart, wenn der
+Sensor vorher `unavailable` war, wird nicht erneut gepusht.
 
 ## Beobachtungen zur VRN-API
 
