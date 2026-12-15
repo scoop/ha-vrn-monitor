@@ -8,6 +8,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.vrn_monitor.const import DOMAIN, SUBENTRY_TRIP
 
+from .conftest import ARR_FIXTURE, DEP_FIXTURE, RIDE_LATE, RIDE_STOP_A, RIDE_STOP_B
+
 BASE = "https://trias.vrn.de/vrn"
 DM_URL = f"{BASE}/XML_DM_REQUEST"
 SF_URL = f"{BASE}/XML_STOPFINDER_REQUEST"
@@ -86,6 +88,8 @@ async def test_add_trip_single_stop_hit(hass: HomeAssistant, entry, aioclient_mo
     result = await step(
         hass, result, {"line": "RNV 7", "platform": "A", "departure": "11:48:00", "days": WEEKDAYS}
     )
+    assert result["step_id"] == "exit"
+    result = await step(hass, result, {})  # no exit stop
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "RNV 7 11:48 Mannheim, Paradeplatz (A)"
     assert result["data"] == {
@@ -110,6 +114,7 @@ async def test_custom_title(hass: HomeAssistant, entry, aioclient_mock, fixture)
         result,
         {"line": "RNV 7", "platform": "A", "departure": "11:48:00", "days": ["tue"], "title": "Hinweg"},
     )
+    result = await step(hass, result, {})
     assert result["title"] == "Hinweg"
 
 
@@ -150,6 +155,7 @@ async def test_trip_not_in_timetable_needs_force(hass: HomeAssistant, entry, aio
     assert result["errors"] == {"base": "trip_not_found"}
 
     result = await step(hass, result, trip | {"force": True})
+    result = await step(hass, result, {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
@@ -159,7 +165,7 @@ async def test_duplicate_trip_aborts(hass: HomeAssistant, entry, aioclient_mock,
     trip = {"line": "RNV 7", "platform": "A", "departure": "11:48:00", "days": WEEKDAYS}
     for expected in (FlowResultType.CREATE_ENTRY, FlowResultType.ABORT):
         result = await step(hass, await start_trip_flow(hass, entry), {"query": "Paradeplatz"})
-        result = await step(hass, result, trip)
+        result = await step(hass, await step(hass, result, trip), {})
         assert result["type"] is expected
     assert result["reason"] == "already_configured"
 
@@ -195,6 +201,7 @@ async def test_reconfigure_trip(hass: HomeAssistant, aioclient_mock, fixture):
     result = await step(
         hass, result, {"line": "RNV 3", "platform": "C", "departure": "11:46:00", "days": ["tue"]}
     )
+    result = await step(hass, result, {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     sub = entry.subentries[subentry_id]
@@ -235,6 +242,177 @@ async def test_reconfigure_onto_existing_trip_aborts(hass: HomeAssistant, aiocli
     result = await step(
         hass, result, {"line": "RNV 3", "platform": "C", "departure": "11:46:00", "days": WEEKDAYS}
     )
+    result = await step(hass, result, {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert entry.subentries[rnv7].data["line"] == "RNV 7"
+
+
+# --- exit stop -------------------------------------------------------------------------------
+
+LATE_TRIP = {
+    "line": RIDE_LATE["line"],
+    "platform": RIDE_LATE["platform"],
+    "departure": "13:45:00",
+    "days": WEEKDAYS,
+}
+LATE_DATA = {
+    "stop_id": RIDE_STOP_A["id"],
+    "stop_name": RIDE_STOP_A["name"],
+    "line": RIDE_LATE["line"],
+    "platform": RIDE_LATE["platform"],
+    "departure": RIDE_LATE["departure"],
+    "days": WEEKDAYS,
+}
+EXIT_DATA = {
+    "exit_stop_id": RIDE_STOP_B["id"],
+    "exit_stop_name": RIDE_STOP_B["name"],
+    "arrival": RIDE_LATE["arrival"],
+}
+BASE_UID = f"{RIDE_STOP_A['id']}_{RIDE_LATE['line']}_{RIDE_LATE['platform']}_1345"
+
+
+def hbf_only(fixture) -> dict:
+    sf = fixture("stopfinder_mannheim_hbf.json")
+    return {**sf, "locations": [loc for loc in sf["locations"] if loc.get("id") == RIDE_STOP_B["id"]]}
+
+
+def mock_ride(aioclient_mock, fixture, exit_sf: dict | None = None, arrivals: dict | None = None):
+    aioclient_mock.get(f"{SF_URL}?name_sf=Paradeplatz", json=fixture("stopfinder_mannheim_paradeplatz.json"))
+    aioclient_mock.get(f"{SF_URL}?name_sf=Hbf", json=exit_sf or hbf_only(fixture))
+    aioclient_mock.get(f"{DM_URL}?itdDateTimeDepArr=arr", json=arrivals or fixture(ARR_FIXTURE))
+    aioclient_mock.get(f"{DM_URL}?name_dm={RIDE_STOP_A['id']}", json=fixture(DEP_FIXTURE))
+
+
+async def to_exit_step(hass, entry, trip=None):
+    result = await step(hass, await start_trip_flow(hass, entry), {"query": "Paradeplatz"})
+    result = await step(hass, result, trip or LATE_TRIP)
+    assert result["step_id"] == "exit"
+    return result
+
+
+def ride_entry(hass, data: dict, unique_id: str) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"window_before_min": 45},
+        subentries_data=[
+            ConfigSubentryData(subentry_type=SUBENTRY_TRIP, title="ride", unique_id=unique_id, data=data)
+        ],
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def start_reconfigure(hass, entry):
+    subentry_id = next(iter(entry.subentries))
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TRIP), context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry_id}
+    )
+    result = await step(hass, result, LATE_TRIP)
+    assert result["step_id"] == "exit"
+    return subentry_id, result
+
+
+def suggested(result, key: str):
+    marker = next(k for k in result["data_schema"].schema if k == key)
+    return (marker.description or {}).get("suggested_value")
+
+
+async def test_add_trip_with_exit_stop(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    mock_ride(aioclient_mock, fixture)
+    result = await step(hass, await to_exit_step(hass, entry), {"exit_query": "Hbf"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "RNV 3 13:45 Mannheim, Paradeplatz → Mannheim, Hbf"
+    assert result["data"] == LATE_DATA | EXIT_DATA
+    (sub,) = entry.subentries.values()
+    assert sub.unique_id == f"{BASE_UID}_{RIDE_STOP_B['id']}"
+    # the exit stop's arrivals were asked for the next run, just before its departure
+    q = dict(aioclient_mock.mock_calls[-1][1].query)
+    assert (q["itdDateTimeDepArr"], q["name_dm"], q["itdTime"]) == ("arr", RIDE_STOP_B["id"], "1343")
+
+
+async def test_exit_stop_ambiguous_pick(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    mock_ride(aioclient_mock, fixture, exit_sf=fixture("stopfinder_mannheim_hbf.json"))
+    result = await step(hass, await to_exit_step(hass, entry), {"exit_query": "Hbf"})
+    assert result["step_id"] == "exit_stop"
+    options = result["data_schema"].schema["exit_stop_id"].config["options"]
+    assert [o["value"] for o in options] == ["de:08222:2383", RIDE_STOP_B["id"]]
+    result = await step(hass, result, {"exit_stop_id": RIDE_STOP_B["id"]})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == LATE_DATA | EXIT_DATA
+
+
+async def test_exit_not_on_route(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    # exit = boarding stop: the run's arrival there is not after its departure
+    board = next(
+        e
+        for e in fixture(DEP_FIXTURE)["stopEvents"]
+        if e["transportation"]["number"] == "RNV 3" and e["departureTimePlanned"] == "2026-12-15T12:45:00Z"
+    )
+    arrivals = {"stopEvents": [board | {"arrivalTimePlanned": board["departureTimePlanned"]}]}
+    mock_ride(aioclient_mock, fixture, arrivals=arrivals)
+    result = await step(hass, await to_exit_step(hass, entry), {"exit_query": "Paradeplatz"})
+    assert result["step_id"] == "exit"
+    assert result["errors"] == {"base": "exit_not_on_route"}
+
+
+async def test_exit_no_stops(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    mock_ride(aioclient_mock, fixture, exit_sf=fixture("stopfinder_poi_only.json"))
+    result = await step(hass, await to_exit_step(hass, entry), {"exit_query": "Hbf"})
+    assert result["errors"] == {"exit_query": "no_stops"}
+
+
+async def test_forced_trip_with_exit_needs_timetable(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    mock_ride(aioclient_mock, fixture)
+    result = await step(hass, await start_trip_flow(hass, entry), {"query": "Paradeplatz"})
+    result = await step(hass, result, LATE_TRIP | {"departure": "13:46:00", "force": True})
+    assert result["step_id"] == "exit"
+    result = await step(hass, result, {"exit_query": "Hbf"})
+    assert result["errors"] == {"base": "exit_needs_timetable"}
+    result = await step(hass, result, {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "exit_stop_id" not in result["data"]
+
+
+async def test_reconfigure_adds_exit(hass: HomeAssistant, aioclient_mock, fixture):
+    entry = ride_entry(hass, LATE_DATA, BASE_UID)
+    mock_ride(aioclient_mock, fixture)
+    subentry_id, result = await start_reconfigure(hass, entry)
+    assert suggested(result, "exit_query") is None
+    result = await step(hass, result, {"exit_query": "Hbf"})
+    assert result["reason"] == "reconfigure_successful"
+    sub = entry.subentries[subentry_id]
+    assert sub.data == LATE_DATA | EXIT_DATA
+    assert sub.unique_id == f"{BASE_UID}_{RIDE_STOP_B['id']}"
+    assert sub.title == "RNV 3 13:45 Mannheim, Paradeplatz → Mannheim, Hbf"
+
+
+async def test_reconfigure_clears_exit(hass: HomeAssistant, aioclient_mock, fixture):
+    entry = ride_entry(hass, LATE_DATA | EXIT_DATA, f"{BASE_UID}_{RIDE_STOP_B['id']}")
+    mock_ride(aioclient_mock, fixture)
+    subentry_id, result = await start_reconfigure(hass, entry)
+    assert suggested(result, "exit_query") == RIDE_STOP_B["name"]
+    result = await step(hass, result, {})
+    assert result["reason"] == "reconfigure_successful"
+    sub = entry.subentries[subentry_id]
+    assert sub.data == LATE_DATA
+    assert sub.unique_id == BASE_UID  # same as a trip that never had an exit stop
+
+
+async def test_reconfigure_keeps_unchanged_exit(hass: HomeAssistant, aioclient_mock, fixture):
+    entry = ride_entry(hass, LATE_DATA | EXIT_DATA, f"{BASE_UID}_{RIDE_STOP_B['id']}")
+    mock_ride(aioclient_mock, fixture)
+    subentry_id, result = await start_reconfigure(hass, entry)
+    result = await step(hass, result, {"exit_query": RIDE_STOP_B["name"]})  # prefilled value kept
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.subentries[subentry_id].data == LATE_DATA | EXIT_DATA
+    assert not any("STOPFINDER" in str(call[1]) for call in aioclient_mock.mock_calls)
+
+
+async def test_same_run_two_exits_allowed(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    mock_ride(aioclient_mock, fixture, exit_sf=fixture("stopfinder_mannheim_hbf.json"))
+    for exit_stop in ("de:08222:2383", RIDE_STOP_B["id"]):
+        result = await step(hass, await to_exit_step(hass, entry), {"exit_query": "Hbf"})
+        result = await step(hass, result, {"exit_stop_id": exit_stop})
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert {s.data["exit_stop_id"] for s in entry.subentries.values()} == {"de:08222:2383", RIDE_STOP_B["id"]}

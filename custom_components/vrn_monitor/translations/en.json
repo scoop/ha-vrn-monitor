@@ -69,6 +69,23 @@
             "force": "The trip is looked up in the timetable for its next run. Tick to skip this check."
           }
         },
+        "exit": {
+          "title": "Exit stop (optional)",
+          "description": "{line} {departure} from {stop}. Where do you get off? Then the sensor follows the vehicle until it arrives there and reports the arrival delay. Leave empty to watch only the departure.",
+          "data": {
+            "exit_query": "Exit stop"
+          },
+          "data_description": {
+            "exit_query": "Name of the stop, e.g. “Mannheim Hbf”."
+          }
+        },
+        "exit_stop": {
+          "title": "Pick exit stop",
+          "description": "Several stops match. Pick the right one.",
+          "data": {
+            "exit_stop_id": "Exit stop"
+          }
+        },
         "reconfigure": {
           "title": "Edit trip at {stop}",
           "description": "To change the stop, delete the trip and add it again.",
@@ -94,7 +111,9 @@
         "no_stops": "No stop found (only places or addresses). Try another search text.",
         "cannot_connect": "VRN API not reachable.",
         "trip_not_found": "This trip was not found in the timetable for its next run. Check line, platform and time, or tick “Save even if not found”.",
-        "no_days": "Pick at least one weekday."
+        "no_days": "Pick at least one weekday.",
+        "exit_not_on_route": "This run does not stop there after your departure. Check the exit stop.",
+        "exit_needs_timetable": "An exit stop needs the trip to be found in the timetable. Correct the trip, or leave the exit stop empty."
       },
       "abort": {
         "already_configured": "This trip is already being watched.",
@@ -158,6 +177,18 @@
           },
           "hints": {
             "name": "Notes"
+          },
+          "exit_stop": {
+            "name": "Exit stop"
+          },
+          "arrival_planned": {
+            "name": "Scheduled arrival"
+          },
+          "arrival_estimated": {
+            "name": "Expected arrival"
+          },
+          "departure_delay_min": {
+            "name": "Departure delay (min)"
           }
         }
       }

@@ -69,6 +69,23 @@
             "force": "Die Fahrt wird für ihren nächsten Termin im Fahrplan gesucht. Ankreuzen, um das zu überspringen."
           }
         },
+        "exit": {
+          "title": "Ausstieg (optional)",
+          "description": "{line} {departure} ab {stop}. Wo steigst du aus? Dann verfolgt der Sensor das Fahrzeug bis dorthin und meldet die Verspätung bei der Ankunft. Leer lassen, um nur die Abfahrt zu überwachen.",
+          "data": {
+            "exit_query": "Ausstieg"
+          },
+          "data_description": {
+            "exit_query": "Name der Haltestelle, z. B. „Mannheim Hbf“."
+          }
+        },
+        "exit_stop": {
+          "title": "Ausstieg wählen",
+          "description": "Mehrere Haltestellen passen. Wähle die richtige.",
+          "data": {
+            "exit_stop_id": "Ausstieg"
+          }
+        },
         "reconfigure": {
           "title": "Fahrt ab {stop} ändern",
           "description": "Für eine andere Haltestelle die Fahrt löschen und neu anlegen.",
@@ -94,7 +111,9 @@
         "no_stops": "Keine Haltestelle gefunden (nur Orte oder Adressen). Anderen Suchtext probieren.",
         "cannot_connect": "VRN-API nicht erreichbar.",
         "trip_not_found": "Die Fahrt wurde für ihren nächsten Termin nicht im Fahrplan gefunden. Linie, Steig und Zeit prüfen oder „Auch speichern“ ankreuzen.",
-        "no_days": "Mindestens einen Wochentag wählen."
+        "no_days": "Mindestens einen Wochentag wählen.",
+        "exit_not_on_route": "Diese Fahrt hält dort nicht nach deiner Abfahrt. Ausstieg prüfen.",
+        "exit_needs_timetable": "Für einen Ausstieg muss die Fahrt im Fahrplan gefunden werden. Fahrt korrigieren oder Ausstieg leer lassen."
       },
       "abort": {
         "already_configured": "Diese Fahrt wird bereits überwacht.",
@@ -158,6 +177,18 @@
           },
           "hints": {
             "name": "Hinweise"
+          },
+          "exit_stop": {
+            "name": "Ausstieg"
+          },
+          "arrival_planned": {
+            "name": "Planmäßige Ankunft"
+          },
+          "arrival_estimated": {
+            "name": "Erwartete Ankunft"
+          },
+          "departure_delay_min": {
+            "name": "Abfahrtsverspätung (min)"
           }
         }
       }

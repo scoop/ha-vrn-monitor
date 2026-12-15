@@ -35,8 +35,12 @@ from homeassistant.util import dt as dt_util
 from .api import VrnApiError, VrnClient
 from .const import (
     CONF_ACTIVE_ENTITY,
+    CONF_ARRIVAL,
     CONF_DAYS,
     CONF_DEPARTURE,
+    CONF_EXIT_QUERY,
+    CONF_EXIT_STOP_ID,
+    CONF_EXIT_STOP_NAME,
     CONF_FORCE,
     CONF_LINE,
     CONF_PLATFORM,
@@ -49,7 +53,18 @@ from .const import (
     DOMAIN,
     SUBENTRY_TRIP,
 )
-from .vrn import DAYS, TZ, Trip, find_event, lines_and_platforms, parse_departure, planned_at, stop_candidates
+from .vrn import (
+    DAYS,
+    TZ,
+    Trip,
+    find_arrival_by_trip_code,
+    find_event,
+    lines_and_platforms,
+    parse_departure,
+    planned_at,
+    stop_candidates,
+    trip_code,
+)
 
 TITLE = "VRN Fahrtmonitor"
 WEEKDAYS = DAYS[:5]
@@ -128,11 +143,18 @@ def _next_run(trip: Trip, now: datetime) -> datetime | None:
 
 
 class TripSubentryFlow(ConfigSubentryFlow):
-    """Add/edit a watched trip: stop search -> pick stop -> line, platform, time, days."""
+    """Add/edit a watched trip: stop search -> pick stop -> line, platform, time, days -> exit stop."""
 
     def __init__(self) -> None:
         self._candidates: list[dict] = []
         self._stop: dict | None = None
+        self._exit_candidates: list[dict] = []
+        self._trip: dict[str, Any] = {}  # trip data so far, without exit stop
+        self._title: str | None = None  # title typed by the user
+        self._board: dict | None = None  # boarding event of the next run (None: forced, not found)
+        self._planned: datetime | None = None  # its planned departure
+        self._current_exit: dict | None = None  # reconfigure: exit stop before editing
+        self._reconfiguring = False
 
     @property
     def _client(self) -> VrnClient:
@@ -182,15 +204,9 @@ class TripSubentryFlow(ConfigSubentryFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             trip_data = self._trip_data(self._stop["id"], self._stop["name"], user_input)
-            unique_id = _unique_id(trip_data)
-            if any(s.unique_id == unique_id for s in self._get_entry().subentries.values()):
-                return self.async_abort(reason="already_configured")
-            if user_input.get(CONF_FORCE) or not (errors := await self._validate(trip_data)):
-                return self.async_create_entry(
-                    title=user_input.get(CONF_TITLE) or _default_title(trip_data),
-                    data=trip_data,
-                    unique_id=unique_id,
-                )
+            errors = await self._validate(trip_data)
+            if user_input.get(CONF_FORCE) or not errors:
+                return await self._to_exit(trip_data, user_input)
         return self.async_show_form(
             step_id="trip",
             data_schema=self.add_suggested_values_to_schema(
@@ -205,17 +221,15 @@ class TripSubentryFlow(ConfigSubentryFlow):
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         subentry = self._get_reconfigure_subentry()
         current = dict(subentry.data)
+        self._reconfiguring = True
+        if current.get(CONF_EXIT_STOP_ID):
+            self._current_exit = {"id": current[CONF_EXIT_STOP_ID], "name": current[CONF_EXIT_STOP_NAME]}
         errors: dict[str, str] = {}
         if user_input is not None:
             trip_data = self._trip_data(current[CONF_STOP_ID], current[CONF_STOP_NAME], user_input)
-            if user_input.get(CONF_FORCE) or not (errors := await self._validate(trip_data)):
-                return self.async_update_and_abort(
-                    self._get_entry(),
-                    subentry,
-                    title=user_input.get(CONF_TITLE) or _default_title(trip_data),
-                    data=trip_data,
-                    unique_id=_unique_id(trip_data),
-                )
+            errors = await self._validate(trip_data)
+            if user_input.get(CONF_FORCE) or not errors:
+                return await self._to_exit(trip_data, user_input)
         suggested = user_input or {**current, CONF_DEPARTURE: f"{current[CONF_DEPARTURE]}:00"}
         return self.async_show_form(
             step_id="reconfigure",
@@ -225,6 +239,116 @@ class TripSubentryFlow(ConfigSubentryFlow):
             errors=errors,
             description_placeholders={"stop": current[CONF_STOP_NAME]},
         )
+
+    # --- exit stop (optional) ---------------------------------------------------------------
+
+    async def _to_exit(self, trip_data: dict[str, Any], user_input: dict[str, Any]) -> SubentryFlowResult:
+        self._trip = trip_data
+        self._title = user_input.get(CONF_TITLE) or None
+        return await self.async_step_exit()
+
+    async def async_step_exit(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            query = str(user_input.get(CONF_EXIT_QUERY) or "").strip()
+            if not query:
+                return self._finish({})
+            if self._board is None:
+                errors["base"] = "exit_needs_timetable"
+            elif self._current_exit and query == self._current_exit["name"]:
+                return await self._set_exit(self._current_exit)
+            else:
+                try:
+                    self._exit_candidates = stop_candidates(await self._client.stopfinder(query))
+                except VrnApiError:
+                    errors["base"] = "cannot_connect"
+                else:
+                    if not self._exit_candidates:
+                        errors[CONF_EXIT_QUERY] = "no_stops"
+                    elif len(self._exit_candidates) == 1:
+                        return await self._set_exit(self._exit_candidates[0])
+                    else:
+                        return await self.async_step_exit_stop()
+        return self._exit_form(errors, user_input)
+
+    async def async_step_exit_stop(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        if user_input is not None:
+            return await self._set_exit(
+                next(c for c in self._exit_candidates if c["id"] == user_input[CONF_EXIT_STOP_ID])
+            )
+        options = [
+            SelectOptionDict(value=c["id"], label=f"{c['name']} ({c['id']})") for c in self._exit_candidates
+        ]
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_EXIT_STOP_ID): SelectSelector(
+                    SelectSelectorConfig(options=options, sort=False)
+                )
+            }
+        )
+        return self.async_show_form(step_id="exit_stop", data_schema=schema)
+
+    def _exit_form(self, errors: dict[str, str], user_input: dict[str, Any] | None) -> SubentryFlowResult:
+        if user_input is None and self._current_exit:
+            user_input = {CONF_EXIT_QUERY: self._current_exit["name"]}
+        schema = probatio.Schema({probatio.Optional(CONF_EXIT_QUERY): TextSelector()})
+        return self.async_show_form(
+            step_id="exit",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            errors=errors,
+            description_placeholders={
+                "stop": self._trip[CONF_STOP_NAME],
+                "line": self._trip[CONF_LINE],
+                "departure": self._trip[CONF_DEPARTURE],
+            },
+        )
+
+    async def _set_exit(self, stop: dict) -> SubentryFlowResult:
+        """Find the run's planned arrival at the exit stop (same line and tripCode), then finish."""
+        assert self._board is not None and self._planned is not None
+        errors: dict[str, str] = {}
+        if (code := trip_code(self._board)) is None:
+            errors["base"] = "exit_needs_timetable"
+        else:
+            try:
+                arrivals = await self._client.arrivals(
+                    stop["id"], at=self._planned - timedelta(minutes=2), limit=100
+                )
+            except VrnApiError:
+                errors["base"] = "cannot_connect"
+            else:
+                event = find_arrival_by_trip_code(
+                    arrivals, line=self._trip[CONF_LINE], code=code, after=self._planned
+                )
+                if event is None:
+                    errors["base"] = "exit_not_on_route"
+                else:
+                    arrival = dt_util.parse_datetime(event["arrivalTimePlanned"])
+                    assert arrival is not None
+                    return self._finish(
+                        {
+                            CONF_EXIT_STOP_ID: stop["id"],
+                            CONF_EXIT_STOP_NAME: stop["name"],
+                            CONF_ARRIVAL: arrival.astimezone(TZ).strftime("%H:%M"),
+                        }
+                    )
+        return self._exit_form(errors, {CONF_EXIT_QUERY: stop["name"]})
+
+    def _finish(self, exit_data: dict[str, Any]) -> SubentryFlowResult:
+        data = {**self._trip, **exit_data}
+        title = self._title or _default_title(data)
+        unique_id = _unique_id(data)
+        if self._reconfiguring:
+            return self.async_update_and_abort(
+                self._get_entry(),
+                self._get_reconfigure_subentry(),
+                title=title,
+                data=data,
+                unique_id=unique_id,
+            )
+        if any(s.unique_id == unique_id for s in self._get_entry().subentries.values()):
+            return self.async_abort(reason="already_configured")
+        return self.async_create_entry(title=title, data=data, unique_id=unique_id)
 
     # --- helpers ---------------------------------------------------------------------------
 
@@ -248,7 +372,8 @@ class TripSubentryFlow(ConfigSubentryFlow):
         return _trip_schema(lines, platforms)
 
     async def _validate(self, data: dict[str, Any]) -> dict[str, str]:
-        """Check the trip exists in the timetable at its next run."""
+        """Check the trip exists in the timetable at its next run; keep its boarding event."""
+        self._board = self._planned = None
         if not data[CONF_DAYS]:
             return {CONF_DAYS: "no_days"}
         trip = Trip(
@@ -266,15 +391,22 @@ class TripSubentryFlow(ConfigSubentryFlow):
             dm = await self._client.departures(trip.stop_id, at=planned - timedelta(minutes=2))
         except VrnApiError:
             return {"base": "cannot_connect"}
-        if find_event(dm, line=trip.line, platform=trip.platform, planned=planned) is None:
+        if (event := find_event(dm, line=trip.line, platform=trip.platform, planned=planned)) is None:
             return {"base": "trip_not_found"}
+        self._board, self._planned = event, planned
         return {}
 
 
 def _unique_id(data: dict[str, Any]) -> str:
+    """Boarding stop, line, platform, departure; plus the exit stop if any (v0.1.x ids unchanged)."""
     hhmm = data[CONF_DEPARTURE].replace(":", "")
-    return f"{data[CONF_STOP_ID]}_{data[CONF_LINE]}_{data[CONF_PLATFORM]}_{hhmm}"
+    base = f"{data[CONF_STOP_ID]}_{data[CONF_LINE]}_{data[CONF_PLATFORM]}_{hhmm}"
+    return f"{base}_{data[CONF_EXIT_STOP_ID]}" if data.get(CONF_EXIT_STOP_ID) else base
 
 
 def _default_title(data: dict[str, Any]) -> str:
+    if data.get(CONF_EXIT_STOP_NAME):
+        return (
+            f"{data[CONF_LINE]} {data[CONF_DEPARTURE]} {data[CONF_STOP_NAME]} → {data[CONF_EXIT_STOP_NAME]}"
+        )
     return f"{data[CONF_LINE]} {data[CONF_DEPARTURE]} {data[CONF_STOP_NAME]} ({data[CONF_PLATFORM]})"
