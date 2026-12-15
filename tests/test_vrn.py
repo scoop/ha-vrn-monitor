@@ -317,9 +317,17 @@ def test_exit_missing_before_seen_is_not_found(fixture):
 
 
 def test_exit_missing_after_seen_is_inactive(fixture):
-    # seen at the exit earlier, now gone before the planned arrival: arrived early
-    r = ride_status(fixture, RIDE_LATE, arrivals={"stopEvents": []}, seen_at_exit=True)
+    # seen at the exit earlier, departed, now gone before the planned arrival: arrived early
+    r = ride_status(
+        fixture, RIDE_LATE, now=at(15, 13, 47), dm=None, arrivals={"stopEvents": []}, seen_at_exit=True
+    )
     assert r["status"] == "inactive"
+
+
+def test_exit_missing_after_seen_before_departure_is_not_found(fixture):
+    # still listed at the boarding stop: it cannot have arrived yet
+    r = ride_status(fixture, RIDE_LATE, arrivals={"stopEvents": []}, seen_at_exit=True)
+    assert r["status"] == "not_found"
 
 
 def test_exit_missing_after_planned_arrival_is_inactive(fixture):

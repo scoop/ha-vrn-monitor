@@ -413,8 +413,10 @@ def _exit_status(
     if boarding_needed and board is None and now <= planned:
         return _result(NOT_FOUND, **common)
     if exit_event is None:
-        # gone after it was seen, or after the planned arrival: arrived
-        return _result(INACTIVE if seen_at_exit or now > planned_arrival else NOT_FOUND, **common)
+        # departed, then gone after it was seen or after the planned arrival: arrived
+        departed = not boarding_needed or (board is None and now > planned)
+        arrived = departed and (seen_at_exit or now > planned_arrival)
+        return _result(INACTIVE if arrived else NOT_FOUND, **common)
 
     arrival_est = _parse_utc(exit_event.get("arrivalTimeEstimated"))
     if arrival_est is None:
