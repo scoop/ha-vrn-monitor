@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from typing import Any
 
-import voluptuous as vol
+import probatio
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -80,12 +80,12 @@ class VrnOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
-        schema = vol.Schema(
+        schema = probatio.Schema(
             {
-                vol.Required(CONF_WINDOW, default=DEFAULT_WINDOW): NumberSelector(
+                probatio.Required(CONF_WINDOW, default=DEFAULT_WINDOW): NumberSelector(
                     NumberSelectorConfig(min=5, max=180, step=5, mode=NumberSelectorMode.BOX)
                 ),
-                vol.Optional(CONF_ACTIVE_ENTITY): EntitySelector(
+                probatio.Optional(CONF_ACTIVE_ENTITY): EntitySelector(
                     EntitySelectorConfig(domain=["input_boolean", "binary_sensor", "switch", "schedule"])
                 ),
             }
@@ -95,24 +95,24 @@ class VrnOptionsFlow(OptionsFlow):
         )
 
 
-def _trip_schema(lines: list[str], platforms: list[str]) -> vol.Schema:
+def _trip_schema(lines: list[str], platforms: list[str]) -> probatio.Schema:
     def choice(options: list[str]) -> SelectSelector:
         return SelectSelector(
             SelectSelectorConfig(options=options, custom_value=True, mode=SelectSelectorMode.DROPDOWN)
         )
 
-    return vol.Schema(
+    return probatio.Schema(
         {
-            vol.Required(CONF_LINE): choice(lines),
-            vol.Required(CONF_PLATFORM): choice(platforms),
-            vol.Required(CONF_DEPARTURE): TimeSelector(),
-            vol.Required(CONF_DAYS, default=WEEKDAYS): SelectSelector(
+            probatio.Required(CONF_LINE): choice(lines),
+            probatio.Required(CONF_PLATFORM): choice(platforms),
+            probatio.Required(CONF_DEPARTURE): TimeSelector(),
+            probatio.Required(CONF_DAYS, default=WEEKDAYS): SelectSelector(
                 SelectSelectorConfig(
                     options=DAYS, multiple=True, mode=SelectSelectorMode.LIST, translation_key=CONF_DAYS
                 )
             ),
-            vol.Optional(CONF_TITLE): TextSelector(),
-            vol.Optional(CONF_FORCE, default=False): BooleanSelector(),
+            probatio.Optional(CONF_TITLE): TextSelector(),
+            probatio.Optional(CONF_FORCE, default=False): BooleanSelector(),
         }
     )
 
@@ -156,7 +156,9 @@ class TripSubentryFlow(ConfigSubentryFlow):
                 else:
                     return await self.async_step_stop()
         return self.async_show_form(
-            step_id="user", data_schema=vol.Schema({vol.Required(CONF_QUERY): TextSelector()}), errors=errors
+            step_id="user",
+            data_schema=probatio.Schema({probatio.Required(CONF_QUERY): TextSelector()}),
+            errors=errors,
         )
 
     async def async_step_stop(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
@@ -166,8 +168,12 @@ class TripSubentryFlow(ConfigSubentryFlow):
         options = [
             SelectOptionDict(value=c["id"], label=f"{c['name']} ({c['id']})") for c in self._candidates
         ]
-        schema = vol.Schema(
-            {vol.Required(CONF_STOP_ID): SelectSelector(SelectSelectorConfig(options=options, sort=False))}
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_STOP_ID): SelectSelector(
+                    SelectSelectorConfig(options=options, sort=False)
+                )
+            }
         )
         return self.async_show_form(step_id="stop", data_schema=schema)
 
@@ -233,7 +239,7 @@ class TripSubentryFlow(ConfigSubentryFlow):
             CONF_DAYS: [d for d in DAYS if d in user_input[CONF_DAYS]],
         }
 
-    async def _schema(self, stop_id: str) -> vol.Schema:
+    async def _schema(self, stop_id: str) -> probatio.Schema:
         """Offer lines/platforms seen in the live departures; free text stays possible."""
         try:
             lines, platforms = lines_and_platforms(await self._client.departures(stop_id, limit=100))
