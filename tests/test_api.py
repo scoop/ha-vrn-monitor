@@ -10,6 +10,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from custom_components.vrn_monitor.api import VrnApiError, VrnClient
 
+from .conftest import ARR_FIXTURE, RIDE_STOP_B
+
 BASE = "https://trias.vrn.de/vrn"
 DM_URL = f"{BASE}/XML_DM_REQUEST"
 SF_URL = f"{BASE}/XML_STOPFINDER_REQUEST"
@@ -78,3 +80,27 @@ async def test_departures_without_stop_events_is_error(client, aioclient_mock, f
     aioclient_mock.get(DM_URL, json=fixture("dm_invalid_stop.json"))
     with pytest.raises(VrnApiError, match="stopEvents"):
         await client.departures("de:08222:9999999")
+
+
+async def test_arrivals_params(client, aioclient_mock, fixture):
+    aioclient_mock.get(DM_URL, json=fixture(ARR_FIXTURE))
+    at = datetime(2026, 12, 16, 6, 18, tzinfo=ZoneInfo("UTC"))  # 07:18 Berlin
+    data = await client.arrivals(RIDE_STOP_B["id"], at=at)
+    assert data["stopEvents"]
+    assert query(aioclient_mock) == {
+        "outputFormat": "rapidJSON",
+        "name_dm": RIDE_STOP_B["id"],
+        "type_dm": "stop",
+        "mode": "direct",
+        "useRealtime": "1",
+        "limit": "40",
+        "itdDateTimeDepArr": "arr",
+        "itdDate": "20261216",
+        "itdTime": "0718",
+    }
+
+
+async def test_arrivals_without_stop_events_raises(client, aioclient_mock, fixture):
+    aioclient_mock.get(DM_URL, json=fixture("dm_invalid_stop.json"))
+    with pytest.raises(VrnApiError, match="stopEvents"):
+        await client.arrivals("de:08222:9999999")

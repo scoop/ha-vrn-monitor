@@ -50,6 +50,13 @@ class VrnClient:
 
     async def departures(self, stop_id: str, *, at: datetime | None = None, limit: int = 40) -> dict:
         """Departure monitor from now (or from `at`) incl. realtime."""
+        return await self._dm(stop_id, at=at, limit=limit)
+
+    async def arrivals(self, stop_id: str, *, at: datetime | None = None, limit: int = 40) -> dict:
+        """Arrival monitor from now (or from `at`) incl. realtime; includes runs ending here."""
+        return await self._dm(stop_id, at=at, limit=limit, extra={"itdDateTimeDepArr": "arr"})
+
+    async def _dm(self, stop_id: str, *, at: datetime | None, limit: int, extra: dict | None = None) -> dict:
         params = {
             "outputFormat": "rapidJSON",
             "name_dm": stop_id,
@@ -57,7 +64,7 @@ class VrnClient:
             "mode": "direct",
             "useRealtime": "1",
             "limit": str(limit),
-        }
+        } | (extra or {})
         if at is not None:
             local = at.astimezone(TZ)
             params |= {"itdDate": local.strftime("%Y%m%d"), "itdTime": local.strftime("%H%M")}
