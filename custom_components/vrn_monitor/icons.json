@@ -1,0 +1,18 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:bus-clock",
+        "state": {
+          "on_time": "mdi:bus-clock",
+          "delayed": "mdi:bus-alert",
+          "cancelled": "mdi:cancel",
+          "no_realtime": "mdi:help-circle-outline",
+          "not_found": "mdi:magnify-close",
+          "api_error": "mdi:alert-circle-outline",
+          "inactive": "mdi:sleep"
+        }
+      }
+    }
+  }
+}

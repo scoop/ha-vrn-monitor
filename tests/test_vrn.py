@@ -1,0 +1,200 @@
+"""Pure status logic against recorded live responses (Mannheim Paradeplatz, Tue 2026-12-15 10:46Z)."""
+
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from custom_components.vrn_monitor.vrn import (
+    Trip,
+    in_window,
+    lines_and_platforms,
+    stop_candidates,
+    trip_status,
+)
+
+BERLIN = ZoneInfo("Europe/Berlin")
+DM = "dm_mannheim_paradeplatz_20261215T1046Z.json"
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri")
+
+
+def at(day: int, hh: int, mm: int, ss: int = 0) -> datetime:
+    return datetime(2026, 12, day, hh, mm, ss, tzinfo=BERLIN)
+
+
+def trip(line: str, platform: str, hh: int, mm: int, days=WEEKDAYS) -> Trip:
+    return Trip(
+        stop_id="de:08222:2451",
+        stop_name="Mannheim, Paradeplatz",
+        line=line,
+        platform=platform,
+        departure=time(hh, mm),
+        days=days,
+    )
+
+
+def status(fixture, t: Trip, now=None, **kw):
+    now = now or at(15, 11, 40)
+    kw.setdefault("dm", fixture(DM))
+    return trip_status(t, now, window_min=kw.pop("window_min", 120), active=kw.pop("active", True), **kw)
+
+
+# --- status from a departure monitor response ----------------------------------------------
+
+
+def test_on_time(fixture):
+    r = status(fixture, trip("RNV 3", "C", 11, 46))
+    assert r["status"] == "on_time"
+    assert r["delay_min"] == 0
+    assert r["planned"] == "2026-12-15T11:46:00+01:00"
+    assert r["estimated"] == "2026-12-15T11:46:00+01:00"
+    assert r["line"] == "RNV 3"
+    assert r["platform"] == "C"
+    assert r["stop"] == "Mannheim, Paradeplatz"
+    assert r["checked_at"] == "2026-12-15T11:40:00+01:00"
+
+
+@pytest.mark.parametrize(
+    ("line", "platform", "hh", "mm", "delay"),
+    [
+        ("RNV 3", "D", 11, 45, 1),  # +72 s
+        ("RNV 7", "A", 11, 48, 2),  # +150 s
+        ("RNV 5", "B", 12, 41, 2),  # +120 s, realtimeStatus EXTRA_STOPS + MONITORED
+    ],
+)
+def test_delayed(fixture, line, platform, hh, mm, delay):
+    r = status(fixture, trip(line, platform, hh, mm))
+    assert r["status"] == "delayed"
+    assert r["delay_min"] == delay
+
+
+def test_sub_minute_delay_is_on_time(fixture):
+    r = status(fixture, trip("RNV 2", "D", 11, 46))  # +30 s
+    assert r["status"] == "on_time"
+    assert r["delay_min"] == 0
+
+
+def test_early_departure_is_on_time_with_negative_delay(fixture):
+    r = status(fixture, trip("RNV 5", "B", 12, 31))  # -60 s
+    assert r["status"] == "on_time"
+    assert r["delay_min"] == -1
+
+
+def test_cancelled(fixture):
+    r = status(fixture, trip("RNV 2", "C", 12, 24))
+    assert r["status"] == "cancelled"
+    assert r["delay_min"] is None
+    assert r["estimated"] is None
+    assert r["destination"] == "Neckarstadt West"
+
+
+def test_cancelled_by_realtime_status_only(fixture):
+    dm = fixture(DM)
+    for e in dm["stopEvents"]:
+        e.pop("isCancelled", None)
+    assert status(fixture, trip("RNV 2", "C", 12, 24), dm=dm)["status"] == "cancelled"
+
+
+def test_cancelled_by_stop_level_status(fixture):
+    dm = fixture(DM)
+    ev = next(e for e in dm["stopEvents"] if e["departureTimePlanned"] == "2026-12-15T10:46:00Z")
+    ev["location"]["properties"]["realtimeStatus"] = ["STOP_CANCELLED"]
+    assert status(fixture, trip("RNV 3", "C", 11, 46), dm=dm)["status"] == "cancelled"
+
+
+def test_missing_estimate_is_no_realtime_not_on_time(fixture):
+    r = status(fixture, trip("RNV 5", "A", 12, 34))
+    assert r["status"] == "no_realtime"
+    assert r["delay_min"] is None
+    assert r["planned"] == "2026-12-15T12:34:00+01:00"
+
+
+@pytest.mark.parametrize(
+    ("line", "platform", "hh", "mm"),
+    [("RNV 3", "D", 11, 46), ("RNV 3", "C", 11, 47), ("RNV 4", "C", 11, 46)],  # platform / time / line
+)
+def test_not_found(fixture, line, platform, hh, mm):
+    r = status(fixture, trip(line, platform, hh, mm))
+    assert r["status"] == "not_found"
+    assert r["planned"] == at(15, hh, mm).isoformat()
+
+
+def test_hints_skip_vehicle_type_noise(fixture):
+    dm = fixture(DM)
+    ev = next(e for e in dm["stopEvents"] if e["departureTimePlanned"] == "2026-12-15T10:46:00Z")
+    ev["hints"] = [
+        {"content": "Fahrzeug behindertengerecht", "type": "VehicleType"},
+        {"content": "Technische Störung", "type": "RTIncidentCall"},
+    ]
+    assert status(fixture, trip("RNV 3", "C", 11, 46), dm=dm)["hints"] == ["Technische Störung"]
+
+
+def test_api_error(fixture):
+    r = status(fixture, trip("RNV 3", "C", 11, 46), dm=None, error="HTTP 503")
+    assert r["status"] == "api_error"
+    assert r["error"] == "HTTP 503"
+    assert r["planned"] == "2026-12-15T11:46:00+01:00"
+
+
+def test_checked_at_whole_seconds(fixture):
+    r = status(fixture, trip("RNV 3", "C", 11, 46), now=at(15, 11, 40, 5).replace(microsecond=591451))
+    assert r["checked_at"] == "2026-12-15T11:40:05+01:00"
+
+
+# --- window, weekdays, holiday switch --------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        (at(15, 7, 33, 59), False),  # 45 min + 1 s before
+        (at(15, 7, 34), True),  # window opens
+        (at(15, 8, 19), True),  # planned departure
+        (at(15, 8, 19, 1), False),  # after
+        (at(19, 8, 0), False),  # Saturday
+    ],
+)
+def test_in_window(now, expected):
+    assert in_window(trip("RNV 4", "B", 8, 19), now, 45) is expected
+
+
+def test_trip_only_on_its_weekdays():
+    assert in_window(trip("RNV 4", "B", 13, 37, days=("mon",)), at(14, 13, 0), 45) is True
+    assert in_window(trip("RNV 4", "B", 13, 37, days=("mon",)), at(15, 13, 0), 45) is False
+
+
+def test_outside_window_is_inactive(fixture):
+    r = status(fixture, trip("RNV 3", "C", 11, 46), now=at(15, 9, 0), window_min=45, dm=None)
+    assert r["status"] == "inactive"
+    assert r["planned"] == "2026-12-15T11:46:00+01:00"
+
+
+def test_inactive_on_non_check_day_has_no_planned(fixture):
+    r = status(fixture, trip("RNV 3", "C", 11, 46), now=at(19, 11, 40), dm=None)
+    assert r["status"] == "inactive"
+    assert r["planned"] is None
+
+
+def test_holiday_switch_off_makes_inactive(fixture):
+    r = status(fixture, trip("RNV 3", "C", 11, 46), active=False)
+    assert r["status"] == "inactive"
+
+
+# --- config flow helpers -------------------------------------------------------------------
+
+
+def test_stop_candidates_only_stops(fixture):
+    assert stop_candidates(fixture("stopfinder_mannheim_hbf.json")) == [
+        {"id": "de:08222:2383", "name": "Mannheim, Lindenhof, MA Hauptbahnhof Süd"},
+        {"id": "de:08222:2417", "name": "Mannheim, Hbf"},
+    ]
+
+
+def test_stop_candidates_poi_only_is_empty(fixture):
+    assert stop_candidates(fixture("stopfinder_poi_only.json")) == []
+
+
+def test_lines_and_platforms(fixture):
+    lines, platforms = lines_and_platforms(fixture(DM))
+    assert lines == ["RNV 2", "RNV 3", "RNV 5", "RNV 7"]
+    assert platforms == ["A", "B", "C", "D"]

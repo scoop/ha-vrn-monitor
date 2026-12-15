@@ -1,0 +1,166 @@
+{
+  "title": "VRN Fahrtmonitor",
+  "config": {
+    "step": {
+      "user": {
+        "title": "VRN Fahrtmonitor",
+        "description": "Überwacht geplante VRN-Abfahrten auf Verspätung und Ausfall (VRN Open Service, kein Konto nötig). Fahrten danach über **Fahrt hinzufügen** anlegen."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Es kann nur einen VRN Fahrtmonitor geben. Füge dort weitere Fahrten hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "data": {
+          "window_before_min": "Prüffenster (Minuten vor Abfahrt)",
+          "active_entity": "Nur prüfen, solange diese Entität an ist"
+        },
+        "data_description": {
+          "window_before_min": "Die API wird nur ab so vielen Minuten vor der planmäßigen Abfahrt bis zur Abfahrt abgefragt.",
+          "active_entity": "Ferien-Schalter: z. B. ein input_boolean oder Arbeitstag-Sensor. Ist er aus, sind alle Fahrten inaktiv."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "trip": {
+      "entry_type": "Fahrt",
+      "initiate_flow": {
+        "user": "Fahrt hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Haltestelle suchen",
+          "data": {
+            "query": "Haltestelle"
+          },
+          "data_description": {
+            "query": "Suchtext für den VRN-Stopfinder, z. B. Mannheim Paradeplatz."
+          }
+        },
+        "stop": {
+          "title": "Haltestelle wählen",
+          "description": "Mehrere Haltestellen passen. Wähle die richtige.",
+          "data": {
+            "stop_id": "Haltestelle"
+          }
+        },
+        "trip": {
+          "title": "Fahrt ab {stop}",
+          "description": "Linien und Steige stammen aus den aktuellen Abfahrten dieser Haltestelle; andere Werte können eingetippt werden.",
+          "data": {
+            "line": "Linie",
+            "platform": "Steig",
+            "departure": "Planmäßige Abfahrt",
+            "days": "Wochentage",
+            "title": "Name (optional)",
+            "force": "Auch speichern, wenn nicht im Fahrplan gefunden"
+          },
+          "data_description": {
+            "line": "Wie im Fahrplan, z. B. RNV 5 oder 710.",
+            "platform": "Steig an dieser Haltestelle; legt auch die Richtung fest (z. B. A oder 2).",
+            "departure": "Planmäßige Abfahrt an dieser Haltestelle (Ortszeit).",
+            "days": "Tage, an denen die Fahrt geprüft wird.",
+            "title": "Name des Geräts, z. B. Arbeitsweg 07:42.",
+            "force": "Die Fahrt wird für ihren nächsten Termin im Fahrplan gesucht. Ankreuzen, um das zu überspringen."
+          }
+        },
+        "reconfigure": {
+          "title": "Fahrt ab {stop} ändern",
+          "description": "Für eine andere Haltestelle die Fahrt löschen und neu anlegen.",
+          "data": {
+            "line": "Linie",
+            "platform": "Steig",
+            "departure": "Planmäßige Abfahrt",
+            "days": "Wochentage",
+            "title": "Name (optional)",
+            "force": "Auch speichern, wenn nicht im Fahrplan gefunden"
+          },
+          "data_description": {
+            "line": "Wie im Fahrplan, z. B. RNV 5 oder 710.",
+            "platform": "Steig an dieser Haltestelle; legt auch die Richtung fest (z. B. A oder 2).",
+            "departure": "Planmäßige Abfahrt an dieser Haltestelle (Ortszeit).",
+            "days": "Tage, an denen die Fahrt geprüft wird.",
+            "title": "Name des Geräts, z. B. Arbeitsweg 07:42.",
+            "force": "Die Fahrt wird für ihren nächsten Termin im Fahrplan gesucht. Ankreuzen, um das zu überspringen."
+          }
+        }
+      },
+      "error": {
+        "no_stops": "Keine Haltestelle gefunden (nur Orte oder Adressen). Anderen Suchtext probieren.",
+        "cannot_connect": "VRN-API nicht erreichbar.",
+        "trip_not_found": "Die Fahrt wurde für ihren nächsten Termin nicht im Fahrplan gefunden. Linie, Steig und Zeit prüfen oder „Auch speichern“ ankreuzen.",
+        "no_days": "Mindestens einen Wochentag wählen."
+      },
+      "abort": {
+        "already_configured": "Diese Fahrt wird bereits überwacht.",
+        "reconfigure_successful": "Fahrt geändert."
+      }
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "mon": "Montag",
+        "tue": "Dienstag",
+        "wed": "Mittwoch",
+        "thu": "Donnerstag",
+        "fri": "Freitag",
+        "sat": "Samstag",
+        "sun": "Sonntag"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "on_time": "Pünktlich",
+          "delayed": "Verspätet",
+          "cancelled": "Fällt aus",
+          "no_realtime": "Keine Echtzeit",
+          "not_found": "Nicht gefunden",
+          "api_error": "API-Fehler",
+          "inactive": "Inaktiv"
+        },
+        "state_attributes": {
+          "delay_min": {
+            "name": "Verspätung (min)"
+          },
+          "planned": {
+            "name": "Planmäßig"
+          },
+          "estimated": {
+            "name": "Prognose"
+          },
+          "line": {
+            "name": "Linie"
+          },
+          "stop": {
+            "name": "Haltestelle"
+          },
+          "platform": {
+            "name": "Steig"
+          },
+          "destination": {
+            "name": "Ziel"
+          },
+          "checked_at": {
+            "name": "Geprüft um"
+          },
+          "error": {
+            "name": "Fehler"
+          },
+          "hints": {
+            "name": "Hinweise"
+          }
+        }
+      }
+    }
+  }
+}

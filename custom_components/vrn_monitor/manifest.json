@@ -1,0 +1,13 @@
+{
+  "domain": "vrn_monitor",
+  "name": "VRN Fahrtmonitor",
+  "codeowners": ["@scoop"],
+  "config_flow": true,
+  "documentation": "https://github.com/scoop/ha-vrn-monitor",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/scoop/ha-vrn-monitor/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

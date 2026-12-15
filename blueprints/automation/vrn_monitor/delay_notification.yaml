@@ -1,0 +1,72 @@
+blueprint:
+  name: VRN Fahrtmonitor – Push bei Verspätung oder Ausfall
+  description: >
+    Schickt eine Push-Nachricht an die Mobile App, wenn eine überwachte Fahrt ausfällt
+    oder sich um mindestens die Schwelle verspätet. Pro Fahrt einmal beim Eintritt in den
+    Zustand und erneut beim Wechsel von „Verspätet“ zu „Fällt aus“.
+  domain: automation
+  source_url: https://github.com/scoop/ha-vrn-monitor/blob/main/blueprints/automation/vrn_monitor/delay_notification.yaml
+  input:
+    trips:
+      name: Fahrten
+      description: Status-Sensoren des VRN Fahrtmonitors
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: vrn_monitor
+              domain: sensor
+    threshold:
+      name: Schwelle
+      description: Ab so vielen Minuten Verspätung wird gepusht
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: min
+          mode: box
+    notify_device:
+      name: Gerät
+      description: Mobile App, die die Nachricht bekommt
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+mode: queued
+
+variables:
+  threshold: !input threshold
+
+triggers:
+  # ohne "to:" auch bei Attributänderungen (steigende Verspätung)
+  - trigger: state
+    entity_id: !input trips
+
+conditions:
+  # nur beim Eintritt in einen kritischen Zustand oder beim Wechsel delayed -> cancelled
+  - condition: template
+    value_template: >
+      {% set n = trigger.to_state %}
+      {% set o = trigger.from_state %}
+      {% set bad_n = n is not none and (n.state == 'cancelled'
+         or (n.state == 'delayed' and n.attributes.delay_min | int(0) >= threshold)) %}
+      {% set bad_o = o is not none and (o.state == 'cancelled'
+         or (o.state == 'delayed' and o.attributes.delay_min | int(0) >= threshold)) %}
+      {{ bad_n and (not bad_o or n.state != o.state) }}
+
+actions:
+  - device_id: !input notify_device
+    domain: mobile_app
+    type: notify
+    title: >
+      {% set a = trigger.to_state.attributes %}
+      {{ a.line }} {{ (a.planned | as_datetime).strftime('%H:%M') }} ab {{ a.stop }}
+    message: >
+      {% set a = trigger.to_state.attributes %}
+      {% if trigger.to_state.state == 'cancelled' %}
+        Fällt aus!
+      {% else %}
+        +{{ a.delay_min }} min, Abfahrt ca. {{ (a.estimated | as_datetime).strftime('%H:%M') }}
+      {% endif %}

@@ -1,0 +1,68 @@
+"""Async client for the VRN Open Service (EFA rapidJSON, no auth)."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from datetime import datetime
+
+import aiohttp
+
+from .vrn import TZ
+
+BASE_URL = "https://trias.vrn.de/vrn"
+TIMEOUT_S = 15
+
+
+class VrnApiError(Exception):
+    """VRN API unreachable or response unusable."""
+
+
+class VrnClient:
+    def __init__(self, session: aiohttp.ClientSession, base_url: str = BASE_URL) -> None:
+        self._session = session
+        self._base_url = base_url.rstrip("/")
+
+    async def _get(self, endpoint: str, params: dict) -> dict:
+        url = f"{self._base_url}/{endpoint}"
+        try:
+            async with asyncio.timeout(TIMEOUT_S):
+                async with self._session.get(url, params=params) as resp:
+                    if resp.status >= 400:
+                        raise VrnApiError(f"HTTP {resp.status} from VRN API")
+                    text = await resp.text()
+        except TimeoutError as err:
+            raise VrnApiError(f"Timeout after {TIMEOUT_S} s") from err
+        except aiohttp.ClientError as err:
+            raise VrnApiError(f"Connection error: {err}") from err
+        try:
+            data = json.loads(text)
+        except ValueError as err:
+            raise VrnApiError("Response is not JSON") from err
+        if not isinstance(data, dict):
+            raise VrnApiError("Response is not a JSON object")
+        return data
+
+    async def stopfinder(self, query: str) -> dict:
+        return await self._get(
+            "XML_STOPFINDER_REQUEST", {"outputFormat": "rapidJSON", "type_sf": "any", "name_sf": query}
+        )
+
+    async def departures(self, stop_id: str, *, at: datetime | None = None, limit: int = 40) -> dict:
+        """Departure monitor from now (or from `at`) incl. realtime."""
+        params = {
+            "outputFormat": "rapidJSON",
+            "name_dm": stop_id,
+            "type_dm": "stop",
+            "mode": "direct",
+            "useRealtime": "1",
+            "limit": str(limit),
+        }
+        if at is not None:
+            local = at.astimezone(TZ)
+            params |= {"itdDate": local.strftime("%Y%m%d"), "itdTime": local.strftime("%H%M")}
+        data = await self._get("XML_DM_REQUEST", params)
+        if "stopEvents" not in data:
+            msgs = "; ".join(str(m.get("text") or m) for m in data.get("systemMessages") or [])
+            raise VrnApiError(f"Response without stopEvents (unknown stop?) {msgs}".strip())
+        return data

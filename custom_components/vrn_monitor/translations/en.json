@@ -1,0 +1,166 @@
+{
+  "title": "VRN trip monitor",
+  "config": {
+    "step": {
+      "user": {
+        "title": "VRN trip monitor",
+        "description": "Watches scheduled VRN departures for delays and cancellations (VRN Open Service, no account needed). Add trips afterwards via **Add trip**."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only one VRN trip monitor can be set up. Add more trips to it instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "window_before_min": "Check window (minutes before departure)",
+          "active_entity": "Only check while this entity is on"
+        },
+        "data_description": {
+          "window_before_min": "The API is only polled from this many minutes before the planned departure until the departure.",
+          "active_entity": "Holiday switch: e.g. an input_boolean or workday sensor. While it is off, all trips are inactive."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "trip": {
+      "entry_type": "Trip",
+      "initiate_flow": {
+        "user": "Add trip"
+      },
+      "step": {
+        "user": {
+          "title": "Find stop",
+          "data": {
+            "query": "Stop"
+          },
+          "data_description": {
+            "query": "Search text for the VRN stop finder, e.g. Mannheim Paradeplatz."
+          }
+        },
+        "stop": {
+          "title": "Pick stop",
+          "description": "Several stops match. Pick the right one.",
+          "data": {
+            "stop_id": "Stop"
+          }
+        },
+        "trip": {
+          "title": "Trip at {stop}",
+          "description": "Lines and platforms are taken from the live departures of this stop; other values can be typed in.",
+          "data": {
+            "line": "Line",
+            "platform": "Platform",
+            "departure": "Scheduled departure",
+            "days": "Weekdays",
+            "title": "Name (optional)",
+            "force": "Save even if not found in timetable"
+          },
+          "data_description": {
+            "line": "As shown in the timetable, e.g. RNV 5 or 710.",
+            "platform": "Platform code at this stop; it also defines the direction (e.g. A or 2).",
+            "departure": "Planned departure at this stop (local time).",
+            "days": "Days on which this trip is checked.",
+            "title": "Name of the device, e.g. Commute 07:42.",
+            "force": "The trip is looked up in the timetable for its next run. Tick to skip this check."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit trip at {stop}",
+          "description": "To change the stop, delete the trip and add it again.",
+          "data": {
+            "line": "Line",
+            "platform": "Platform",
+            "departure": "Scheduled departure",
+            "days": "Weekdays",
+            "title": "Name (optional)",
+            "force": "Save even if not found in timetable"
+          },
+          "data_description": {
+            "line": "As shown in the timetable, e.g. RNV 5 or 710.",
+            "platform": "Platform code at this stop; it also defines the direction (e.g. A or 2).",
+            "departure": "Planned departure at this stop (local time).",
+            "days": "Days on which this trip is checked.",
+            "title": "Name of the device, e.g. Commute 07:42.",
+            "force": "The trip is looked up in the timetable for its next run. Tick to skip this check."
+          }
+        }
+      },
+      "error": {
+        "no_stops": "No stop found (only places or addresses). Try another search text.",
+        "cannot_connect": "VRN API not reachable.",
+        "trip_not_found": "This trip was not found in the timetable for its next run. Check line, platform and time, or tick “Save even if not found”.",
+        "no_days": "Pick at least one weekday."
+      },
+      "abort": {
+        "already_configured": "This trip is already being watched.",
+        "reconfigure_successful": "Trip updated."
+      }
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "on_time": "On time",
+          "delayed": "Delayed",
+          "cancelled": "Cancelled",
+          "no_realtime": "No realtime",
+          "not_found": "Not found",
+          "api_error": "API error",
+          "inactive": "Inactive"
+        },
+        "state_attributes": {
+          "delay_min": {
+            "name": "Delay (min)"
+          },
+          "planned": {
+            "name": "Planned"
+          },
+          "estimated": {
+            "name": "Estimated"
+          },
+          "line": {
+            "name": "Line"
+          },
+          "stop": {
+            "name": "Stop"
+          },
+          "platform": {
+            "name": "Platform"
+          },
+          "destination": {
+            "name": "Destination"
+          },
+          "checked_at": {
+            "name": "Checked at"
+          },
+          "error": {
+            "name": "Error"
+          },
+          "hints": {
+            "name": "Notes"
+          }
+        }
+      }
+    }
+  }
+}

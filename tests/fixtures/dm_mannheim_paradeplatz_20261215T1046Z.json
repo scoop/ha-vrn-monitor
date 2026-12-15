@@ -1,0 +1,760 @@
+{
+ "version": "11.0.6.72",
+ "systemMessages": [],
+ "locations": [
+  {
+   "id": "de:08222:2451",
+   "isGlobalId": true,
+   "name": "Mannheim, Paradeplatz",
+   "disassembledName": "Paradeplatz",
+   "coord": [
+    5641964.0,
+    942457.0
+   ],
+   "type": "stop",
+   "matchQuality": 1000,
+   "isBest": true,
+   "productClasses": [
+    4,
+    5,
+    14
+   ],
+   "parent": {
+    "id": "placeID:8222000:18",
+    "name": "Mannheim",
+    "type": "locality"
+   },
+   "assignedStops": [
+    {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "coord": [
+      5641964.0,
+      942457.0
+     ],
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "productClasses": [
+      4,
+      5
+     ],
+     "connectingMode": 100,
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   ],
+   "properties": {
+    "stopId": "6002451",
+    "mainLocality": "Mannheim",
+    "downloads": [
+     {
+      "type": "SM",
+      "url": "vrn/MA-Paradeplatz.pdf"
+     }
+    ]
+   }
+  }
+ ],
+ "stopEvents": [
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2451:1:D",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5642064.0,
+     942612.0
+    ],
+    "properties": {
+     "stopId": "6002451",
+     "area": "1",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T10:45:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T10:45:00Z",
+   "departureTimeEstimated": "2026-12-15T10:46:12Z",
+   "transportation": {
+    "id": "vrn:08003:s:R:j27",
+    "name": "Straßenbahn RNV 3",
+    "disassembledName": "3",
+    "number": "RNV 3",
+    "description": "MA Sandhofen - Luzenberg - Paradeplatz - Wasserturm - MA Hbf - Lindenhof - Neckarau West - MA Rheingoldhalle",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002501",
+     "name": "Neckarau, Rheingoldhalle",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 40,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02003:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002567",
+     "name": "Sandhofen",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596750-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2451:1:C",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5641996.0,
+     942508.0
+    ],
+    "properties": {
+     "stopId": "6002451",
+     "area": "1",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T10:46:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T10:46:00Z",
+   "departureTimeEstimated": "2026-12-15T10:46:00Z",
+   "transportation": {
+    "id": "vrn:08003:s:H:j27",
+    "name": "Straßenbahn RNV 3",
+    "disassembledName": "3",
+    "number": "RNV 3",
+    "description": "MA Rheingoldhalle - Neckarau West - Lindenhof - MA Hbf - Wasserturm - Paradeplatz - Luzenberg - MA Sandhofen",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002567",
+     "name": "Sandhofen",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 167,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02003:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002501",
+     "name": "Neckarau, Rheingoldhalle",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "624219-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2451:1:D",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5642064.0,
+     942612.0
+    ],
+    "properties": {
+     "stopId": "6002451",
+     "area": "1",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T10:46:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T10:46:00Z",
+   "departureTimeEstimated": "2026-12-15T10:46:30Z",
+   "transportation": {
+    "id": "vrn:08002:s:R:j27",
+    "name": "Straßenbahn RNV 2",
+    "disassembledName": "2",
+    "number": "RNV 2",
+    "description": "MA Neckarstadt West - Alte Feuerwache - Rheinstraße - Universitätsklinikum - MA Feudenheim",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002315",
+     "name": "Feudenheim",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 146,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02002:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002446",
+     "name": "Neckarstadt West",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596634-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2451:2:A",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5642003.0,
+     942434.0
+    ],
+    "properties": {
+     "stopId": "6002451",
+     "area": "2",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T10:48:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T10:48:00Z",
+   "departureTimeEstimated": "2026-12-15T10:50:30Z",
+   "transportation": {
+    "id": "vrn:08007:s:H:j27",
+    "name": "Straßenbahn RNV 7",
+    "disassembledName": "7",
+    "number": "RNV 7",
+    "description": "LU Oppau - BASF - LU Rathaus - Berliner Platz - Schloss - Paradeplatz - Nationaltheater - MA Vogelstang",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002606",
+     "name": "Vogelstang",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isROP": true,
+     "tripCode": 52,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02007:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002197",
+     "name": "Rheingönheim, Neubruch",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "319895-00373-1"
+   }
+  },
+  {
+   "isCancelled": true,
+   "realtimeStatus": [
+    "TRIP_CANCELLED"
+   ],
+   "location": {
+    "id": "de:08222:2451:1:C",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5641996.0,
+     942508.0
+    ],
+    "properties": {
+     "realtimeStatus": [
+      "TRIP_CANCELLED"
+     ],
+     "stopId": "6002451",
+     "area": "1",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T11:24:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T11:24:00Z",
+   "transportation": {
+    "id": "vrn:08002:s:H:j27",
+    "name": "Straßenbahn RNV 2",
+    "disassembledName": "2",
+    "number": "RNV 2",
+    "description": "MA Feudenheim - Universitätsklinikum - Wasserturm - Paradeplatz - Alte Feuerwache - MA Neckarstadt West",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002446",
+     "name": "Neckarstadt West",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 35,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02002:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002315",
+     "name": "Feudenheim",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596582-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2451:2:B",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5642079.0,
+     942379.0
+    ],
+    "properties": {
+     "stopId": "6002451",
+     "area": "2",
+     "platform": "B",
+     "platformName": "Bstg. B",
+     "plannedPlatformName": "Bstg. B"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T11:31:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T11:31:00Z",
+   "departureTimeEstimated": "2026-12-15T11:30:00Z",
+   "transportation": {
+    "id": "vrn:13065: :R:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Heidelberg - Mannheim - Viernheim - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6004146",
+     "name": "Mannheim Hbf - Käfertal",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 685,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6004146",
+     "name": "Weinheim, Alter OEG-Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "578911-00373-1"
+   }
+  },
+  {
+   "location": {
+    "id": "de:08222:2451:2:A",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5642003.0,
+     942434.0
+    ],
+    "properties": {
+     "stopId": "6002451",
+     "area": "2",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T11:34:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T11:34:00Z",
+   "transportation": {
+    "id": "vrn:13065: :H:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Viernheim - Mannheim - Heidelberg - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6003479",
+     "name": "Heidelberg",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 268,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005547",
+     "name": "Käfertal, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "546463-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "EXTRA_STOPS",
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2451:2:B",
+    "isGlobalId": true,
+    "name": "Mannheim, Paradeplatz",
+    "disassembledName": "B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5642079.0,
+     942379.0
+    ],
+    "properties": {
+     "realtimeStatus": [
+      "EXTRA_STOP"
+     ],
+     "stopId": "6002451",
+     "area": "2",
+     "platform": "B",
+     "platformName": "B",
+     "plannedPlatformName": "B"
+    },
+    "parent": {
+     "id": "de:08222:2451",
+     "isGlobalId": true,
+     "name": "Mannheim, Paradeplatz",
+     "disassembledName": "Paradeplatz",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002451"
+     }
+    }
+   },
+   "departureTimePlanned": "2026-12-15T11:41:00Z",
+   "departureTimeBaseTimetable": "2026-12-15T11:41:00Z",
+   "departureTimeEstimated": "2026-12-15T11:43:00Z",
+   "transportation": {
+    "id": "vrn:13065: :R:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Heidelberg - Mannheim - Viernheim - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002447",
+     "name": "Mannheim, Abendakademie",
+     "type": "stop"
+    },
+    "properties": {
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 1063,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6003479",
+     "name": "Schriesheim, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RNV 5: ab MA Hauptbahnhof als Linie 15 Ri. Heddesheim",
+     "providerCode": "A5",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "vrn"
+     }
+    },
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "296160-00373-1"
+   }
+  }
+ ]
+}
