@@ -114,7 +114,11 @@ Ermittelt mit Live-Abfragen (`XML_DM_REQUEST`, `useRealtime=1`, `mode=direct`):
 - **Unbekannte Haltestelle**: HTTP 200 ohne `stopEvents`.
 - **Ankünfte**: Mit `itdDateTimeDepArr=arr` liefert derselbe Request Ankünfte
   (`arrivalTimePlanned`, `arrivalTimeEstimated`, `realtimeStatus`), auch von Fahrten, die dort enden.
-  Auch mit Startzeit in der Zukunft (`itdDate`/`itdTime`) kommen Prognosen mit.
+  Auch mit Startzeit in der Zukunft (`itdDate`/`itdTime`) kommen Prognosen mit. Bei einem
+  Regionalbus kam die Ankunftsprognose am Ausstieg in derselben Minute wie die Abfahrtsprognose am
+  Einstieg. Eine verspätete Fahrt bleibt mit Prognose gelistet und verschwindet wenige Minuten nach
+  der prognostizierten Ankunft. Die Ankunftsverspätung kann größer sein als die Abfahrtsverspätung
+  (beobachtet: +3 bei der Abfahrt, +5 bei der Ankunft).
 - **Dieselbe Fahrt** an allen Haltestellen erkennt man an Linie und
   `transportation.properties.tripCode`.
 - **Verbindungsauskunft** (`XML_TRIP_REQUEST2`) taugt nicht für den Status: ohne Echtzeit setzt sie
