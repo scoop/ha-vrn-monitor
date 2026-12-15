@@ -4,9 +4,11 @@ import pytest
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER, ConfigSubentryData
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.vrn_monitor.const import DOMAIN, SUBENTRY_TRIP
+from custom_components.vrn_monitor.vrn import TZ
 
 from .conftest import ARR_FIXTURE, DEP_FIXTURE, RIDE_LATE, RIDE_STOP_A, RIDE_STOP_B
 
@@ -416,3 +418,28 @@ async def test_same_run_two_exits_allowed(hass: HomeAssistant, entry, aioclient_
         result = await step(hass, result, {"exit_stop_id": exit_stop})
         assert result["type"] is FlowResultType.CREATE_ENTRY
     assert {s.data["exit_stop_id"] for s in entry.subentries.values()} == {"de:08222:2383", RIDE_STOP_B["id"]}
+
+
+async def test_exit_lookup_pages_forward(hass: HomeAssistant, entry, aioclient_mock, fixture):
+    # long ride into a busy stop: the run is not in the first page of arrivals
+    full = fixture(ARR_FIXTURE)
+    first_page = {
+        **full,
+        "stopEvents": [
+            e
+            for e in full["stopEvents"]
+            if not (
+                e["transportation"].get("number") == RIDE_LATE["line"]
+                and str((e["transportation"].get("properties") or {}).get("tripCode"))
+                == RIDE_LATE["trip_code"]
+            )
+        ],
+    }
+    last = max(dt_util.parse_datetime(e["arrivalTimePlanned"]) for e in first_page["stopEvents"])
+    aioclient_mock.get(f"{DM_URL}?itdDateTimeDepArr=arr&itdTime=1343", json=first_page)
+    mock_ride(aioclient_mock, fixture)  # later pages: full list
+    result = await step(hass, await to_exit_step(hass, entry), {"exit_query": "Hbf"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["arrival"] == RIDE_LATE["arrival"]
+    pages = [dict(c[1].query) for c in aioclient_mock.mock_calls if c[1].query.get("itdDateTimeDepArr")]
+    assert [q["itdTime"] for q in pages] == ["1343", last.astimezone(TZ).strftime("%H%M")]

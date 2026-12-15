@@ -55,6 +55,7 @@ from .const import (
 )
 from .vrn import (
     DAYS,
+    MAX_RIDE,
     TZ,
     Trip,
     find_arrival_by_trip_code,
@@ -67,6 +68,8 @@ from .vrn import (
 )
 
 TITLE = "VRN Fahrtmonitor"
+# arrival pages (100 each) searched for the run at the exit stop; ~50 min each at a busy stop
+EXIT_LOOKUP_PAGES = 4
 WEEKDAYS = DAYS[:5]
 
 
@@ -311,15 +314,10 @@ class TripSubentryFlow(ConfigSubentryFlow):
             errors["base"] = "exit_needs_timetable"
         else:
             try:
-                arrivals = await self._client.arrivals(
-                    stop["id"], at=self._planned - timedelta(minutes=2), limit=100
-                )
+                event = await self._find_exit_arrival(stop["id"], code)
             except VrnApiError:
                 errors["base"] = "cannot_connect"
             else:
-                event = find_arrival_by_trip_code(
-                    arrivals, line=self._trip[CONF_LINE], code=code, after=self._planned
-                )
                 if event is None:
                     errors["base"] = "exit_not_on_route"
                 else:
@@ -333,6 +331,27 @@ class TripSubentryFlow(ConfigSubentryFlow):
                         }
                     )
         return self._exit_form(errors, {CONF_EXIT_QUERY: stop["name"]})
+
+    async def _find_exit_arrival(self, stop_id: str, code: str) -> dict | None:
+        """The run's arrival at the exit stop, paging forward until MAX_RIDE after the departure."""
+        assert self._planned is not None
+        start = self._planned - timedelta(minutes=2)
+        for _ in range(EXIT_LOOKUP_PAGES):
+            arrivals = await self._client.arrivals(stop_id, at=start, limit=100)
+            event = find_arrival_by_trip_code(
+                arrivals, line=self._trip[CONF_LINE], code=code, after=self._planned
+            )
+            if event is not None:
+                return event
+            times = [
+                t
+                for e in arrivals.get("stopEvents") or []
+                if e.get("arrivalTimePlanned") and (t := dt_util.parse_datetime(e["arrivalTimePlanned"]))
+            ]
+            if not times or max(times) <= start or max(times) >= self._planned + MAX_RIDE:
+                return None
+            start = max(times)
+        return None
 
     def _finish(self, exit_data: dict[str, Any]) -> SubentryFlowResult:
         data = {**self._trip, **exit_data}
