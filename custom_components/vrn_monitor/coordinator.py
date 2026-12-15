@@ -38,9 +38,12 @@ from .vrn import (
     arrival_at,
     departure_active,
     find_arrival,
+    find_event,
     in_window,
     parse_departure,
+    planned_at,
     run_day,
+    trip_code,
     trip_status,
 )
 
@@ -87,6 +90,8 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         # the run last seen in the exit stop's arrival list (gone afterwards = arrived)
         self.last_arrival_estimated: dict[str, datetime] = {}
         self.seen_at_exit: dict[str, datetime] = {}
+        # trips with exit stop: (planned departure, tripCode) of the run, from the boarding stop
+        self.run_codes: dict[str, tuple[datetime, str]] = {}
 
     @property
     def window_min(self) -> int:
@@ -156,11 +161,23 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         if status["arrival_estimated"]:
             self.last_arrival_estimated[sub_id] = datetime.fromisoformat(status["arrival_estimated"])
         trip = self.trips[sub_id]
-        arrivals = data.arrivals.get(trip.exit_stop_id) if trip.exit_stop_id else None
+        if not trip.has_exit or not status["planned"]:
+            return
+        planned = datetime.fromisoformat(status["planned"])
+        if (dm := data.departures.get(trip.stop_id)) is not None:
+            board = find_event(dm, line=trip.line, platform=trip.platform, planned=planned)
+            if board is not None and (code := trip_code(board)) is not None:
+                self.run_codes[sub_id] = (planned, code)
+        arrivals = data.arrivals.get(trip.exit_stop_id or "")
         if arrivals is not None and status["arrival_planned"]:
             planned_arrival = datetime.fromisoformat(status["arrival_planned"])
-            if find_arrival(arrivals, line=trip.line, planned=planned_arrival) is not None:
+            code = self._run_code(sub_id, planned)
+            if find_arrival(arrivals, line=trip.line, planned=planned_arrival, code=code) is not None:
                 self.seen_at_exit[sub_id] = planned_arrival
+
+    def _run_code(self, sub_id: str, planned_departure: datetime) -> str | None:
+        stored = self.run_codes.get(sub_id)
+        return stored[1] if stored is not None and stored[0] == planned_departure else None
 
     def trip_status(self, subentry_id: str) -> dict[str, Any]:
         """Current status of one trip, from the last update."""
@@ -169,8 +186,10 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
     def _status(self, subentry_id: str, data: VrnData) -> dict[str, Any]:
         trip = self.trips[subentry_id]
         seen_at_exit = False
+        run_code = None
         if trip.has_exit and (day := self._run_day(subentry_id, data.now)) is not None:
             seen_at_exit = self.seen_at_exit.get(subentry_id) == arrival_at(trip, day)
+            run_code = self._run_code(subentry_id, planned_at(trip, day))
         exit_stop = trip.exit_stop_id or ""
         return trip_status(
             trip,
@@ -184,6 +203,7 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
             arrival_error=data.arrival_errors.get(exit_stop),
             last_arrival_estimated=self.last_arrival_estimated.get(subentry_id),
             seen_at_exit=seen_at_exit,
+            run_code=run_code,
         )
 
 

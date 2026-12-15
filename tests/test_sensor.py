@@ -12,7 +12,15 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.vrn_monitor.const import DOMAIN, SUBENTRY_TRIP
 
-from .conftest import ARR_FIXTURE, DEP_FIXTURE, RIDE_LATE, RIDE_ON_TIME, RIDE_STOP_A, RIDE_STOP_B
+from .conftest import (
+    ARR_FIXTURE,
+    DEP_FIXTURE,
+    RIDE_LATE,
+    RIDE_ON_TIME,
+    RIDE_STOP_A,
+    RIDE_STOP_B,
+    with_twin,
+)
 
 DM_URL = "https://trias.vrn.de/vrn/XML_DM_REQUEST"
 DM = "dm_mannheim_paradeplatz_20261215T1046Z.json"
@@ -271,3 +279,17 @@ async def test_arrival_request_starts_before_planned_arrival(
     assert (q["itdDate"], q["itdTime"]) == ("20261215", "1342")  # planned arrival 13:52 - 10 min
     (q,) = requests(aioclient_mock, RIDE_STOP_A["id"], "dep")
     assert "itdTime" not in q
+
+
+async def test_exit_match_remembers_run_after_departure(
+    hass: HomeAssistant, aioclient_mock, fixture, freezer, at
+):
+    # an opposite-direction run of the line arrives in the same minute, listed first
+    at("13:43")
+    mock_ride(aioclient_mock, fixture, arrivals=with_twin(fixture(ARR_FIXTURE), RIDE_LATE))
+    entry = await setup(hass, exit_trip(RIDE_LATE))
+    for _ in range(3):  # 13:50:30: boarding stop no longer polled (left 13:46:48)
+        await next_poll(hass, freezer)
+    assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 3
+    st = state_of(hass, entry, "RNV 3 13:45 exit")
+    assert (st.state, st.attributes["delay_min"]) == ("delayed", RIDE_LATE["arrival_delay_min"])

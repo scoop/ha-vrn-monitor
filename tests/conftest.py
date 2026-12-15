@@ -67,3 +67,18 @@ RIDE_SKIPS_EXIT = {
     "arrival": "13:48",
     "trip_code": "118",
 }
+
+
+def with_twin(arrivals: dict, r: dict) -> dict:
+    """Arrival list with an opposite-direction twin of the run (same line and minute), listed first."""
+    run = next(
+        e
+        for e in arrivals["stopEvents"]
+        if e["transportation"].get("number") == r["line"]
+        and str((e["transportation"].get("properties") or {}).get("tripCode")) == r["trip_code"]
+    )
+    twin = json.loads(json.dumps(run))
+    twin["transportation"]["properties"]["tripCode"] = 999
+    twin["transportation"]["destination"] = {"name": "Mannheim, Gegenrichtung"}
+    twin["arrivalTimeEstimated"] = "2026-12-15T13:05:00Z"  # +13
+    return {**arrivals, "stopEvents": [twin, *arrivals["stopEvents"]]}

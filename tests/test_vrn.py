@@ -30,6 +30,7 @@ from .conftest import (
     RIDE_SKIPS_EXIT,
     RIDE_STOP_A,
     RIDE_STOP_B,
+    with_twin,
 )
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -419,3 +420,20 @@ def test_no_exit_unchanged(fixture):
     assert with_arrivals == plain
     assert plain["status"] == "on_time"
     assert all(plain[k] is None for k in EXIT_KEYS)
+
+
+def test_exit_match_uses_boarding_trip_code(fixture):
+    r = ride_status(fixture, RIDE_LATE, arrivals=with_twin(fixture(ARR_FIXTURE), RIDE_LATE))
+    assert (r["status"], r["delay_min"]) == ("delayed", RIDE_LATE["arrival_delay_min"])
+
+
+def test_exit_match_uses_remembered_trip_code_after_departure(fixture):
+    r = ride_status(
+        fixture,
+        RIDE_LATE,
+        now=at(15, 13, 47),
+        dm=None,
+        arrivals=with_twin(fixture(ARR_FIXTURE), RIDE_LATE),
+        run_code=RIDE_LATE["trip_code"],
+    )
+    assert (r["status"], r["delay_min"]) == ("delayed", RIDE_LATE["arrival_delay_min"])

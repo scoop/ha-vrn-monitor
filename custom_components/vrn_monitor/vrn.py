@@ -207,10 +207,18 @@ def find_event(dm: dict, *, line: str, platform: str, planned: datetime) -> dict
     return None
 
 
-def find_arrival(dm: dict, *, line: str, planned: datetime) -> dict | None:
-    """The run of `line` arriving at `planned` in an arrival monitor response."""
+def find_arrival(dm: dict, *, line: str, planned: datetime, code: str | None = None) -> dict | None:
+    """The run of `line` arriving at `planned` in an arrival monitor response.
+
+    `code`: the run's tripCode, if known; tells it apart from another run of the line arriving in the
+    same minute (e.g. the opposite direction).
+    """
     for event in dm.get("stopEvents") or []:
-        if _line_of(event) == line and _planned_matches(event, planned, "arrival"):
+        if (
+            _line_of(event) == line
+            and _planned_matches(event, planned, "arrival")
+            and (code is None or trip_code(event) == code)
+        ):
             return event
     return None
 
@@ -291,6 +299,7 @@ def trip_status(
     arrival_error: str | None = None,
     last_arrival_estimated: datetime | None = None,
     seen_at_exit: bool = False,
+    run_code: str | None = None,
 ) -> dict:
     """Status of a trip at `now`. `dm` is the departure monitor response for the trip's stop.
 
@@ -310,6 +319,7 @@ def trip_status(
             arrival_error=arrival_error,
             last_arrival_estimated=last_arrival_estimated,
             seen_at_exit=seen_at_exit,
+            run_code=run_code,
         )
     now = now.astimezone(TZ).replace(microsecond=0)
     planned = planned_at(trip, now.date())
@@ -361,10 +371,12 @@ def _exit_status(
     arrival_error: str | None,
     last_arrival_estimated: datetime | None,
     seen_at_exit: bool,
+    run_code: str | None,
 ) -> dict:
     """Status of a trip with exit stop: boarding DM until the departure, arrival DM until the arrival.
 
     `seen_at_exit`: the run was in the arrival list at an earlier check today; gone now means arrived.
+    `run_code`: tripCode of the run, remembered from the boarding stop (used once that is not polled).
     """
     now = now.astimezone(TZ).replace(microsecond=0)
     day = run_day(
@@ -398,7 +410,8 @@ def _exit_status(
         if boarding_needed and dm is not None
         else None
     )
-    exit_event = find_arrival(arrivals, line=trip.line, planned=planned_arrival)
+    code = trip_code(board) if board is not None else run_code
+    exit_event = find_arrival(arrivals, line=trip.line, planned=planned_arrival, code=code)
 
     if source := board or exit_event:
         common["destination"] = ((source.get("transportation") or {}).get("destination") or {}).get("name")
