@@ -443,3 +443,26 @@ async def test_exit_lookup_pages_forward(hass: HomeAssistant, entry, aioclient_m
     assert result["data"]["arrival"] == RIDE_LATE["arrival"]
     pages = [dict(c[1].query) for c in aioclient_mock.mock_calls if c[1].query.get("itdDateTimeDepArr")]
     assert [q["itdTime"] for q in pages] == ["1343", last.astimezone(TZ).strftime("%H%M")]
+
+
+async def test_reconfigure_suggests_custom_title(hass: HomeAssistant, aioclient_mock, fixture):
+    entry = ride_entry(hass, LATE_DATA, BASE_UID)  # title "ride"
+    mock_ride(aioclient_mock, fixture)
+    subentry_id = next(iter(entry.subentries))
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TRIP), context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry_id}
+    )
+    assert suggested(result, "title") == "ride"
+
+
+async def test_reconfigure_does_not_suggest_default_title(hass: HomeAssistant, aioclient_mock, fixture):
+    entry = ride_entry(hass, LATE_DATA, BASE_UID)
+    hass.config_entries.async_update_subentry(
+        entry, next(iter(entry.subentries.values())), title="RNV 3 13:45 Mannheim, Paradeplatz (D)"
+    )
+    mock_ride(aioclient_mock, fixture)
+    subentry_id = next(iter(entry.subentries))
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TRIP), context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry_id}
+    )
+    assert suggested(result, "title") is None  # a changed trip gets a fresh default name

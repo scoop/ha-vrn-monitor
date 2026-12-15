@@ -234,6 +234,8 @@ class TripSubentryFlow(ConfigSubentryFlow):
             if user_input.get(CONF_FORCE) or not errors:
                 return await self._to_exit(trip_data, user_input)
         suggested = user_input or {**current, CONF_DEPARTURE: f"{current[CONF_DEPARTURE]}:00"}
+        if user_input is None and subentry.title != _default_title(current):
+            suggested[CONF_TITLE] = subentry.title  # keep a name the user gave
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
