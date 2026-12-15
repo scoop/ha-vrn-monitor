@@ -12,6 +12,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.vrn_monitor.const import DOMAIN, SUBENTRY_TRIP
 
+from .conftest import ARR_FIXTURE, DEP_FIXTURE, RIDE_LATE, RIDE_ON_TIME, RIDE_STOP_A, RIDE_STOP_B
+
 DM_URL = "https://trias.vrn.de/vrn/XML_DM_REQUEST"
 DM = "dm_mannheim_paradeplatz_20261215T1046Z.json"
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri"]
@@ -154,3 +156,118 @@ async def test_trip_has_own_device(hass: HomeAssistant, aioclient_mock, fixture,
     sub_id = next(iter(entry.subentries))
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert [(d.name, d.identifiers) for d in devices] == [("Hinweg", {(DOMAIN, sub_id)})]
+
+
+# --- trips with exit stop -------------------------------------------------------------------
+
+
+def exit_trip(r: dict) -> ConfigSubentryData:
+    hhmm = r["departure"].replace(":", "")
+    return ConfigSubentryData(
+        subentry_type=SUBENTRY_TRIP,
+        title=f"{r['line']} {r['departure']} exit",
+        unique_id=f"{RIDE_STOP_A['id']}_{r['line']}_{r['platform']}_{hhmm}_{RIDE_STOP_B['id']}",
+        data={
+            "stop_id": RIDE_STOP_A["id"],
+            "stop_name": RIDE_STOP_A["name"],
+            "line": r["line"],
+            "platform": r["platform"],
+            "departure": r["departure"],
+            "days": WEEKDAYS,
+            "exit_stop_id": RIDE_STOP_B["id"],
+            "exit_stop_name": RIDE_STOP_B["name"],
+            "arrival": r["arrival"],
+        },
+    )
+
+
+def mock_ride(aioclient_mock, fixture, arrivals: dict | None = None) -> None:
+    aioclient_mock.get(
+        f"{DM_URL}?name_dm={RIDE_STOP_B['id']}&itdDateTimeDepArr=arr", json=arrivals or fixture(ARR_FIXTURE)
+    )
+    aioclient_mock.get(f"{DM_URL}?name_dm={RIDE_STOP_A['id']}", json=fixture(DEP_FIXTURE))
+
+
+def requests(aioclient_mock, stop_id: str, mode: str) -> list[dict]:
+    """Queries of the departure ('dep') or arrival ('arr') monitor requests made for a stop."""
+    queries = [dict(call[1].query) for call in aioclient_mock.mock_calls]
+    return [
+        q
+        for q in queries
+        if q.get("name_dm") == stop_id and (q.get("itdDateTimeDepArr") == "arr") == (mode == "arr")
+    ]
+
+
+def without_run(arrivals: dict, r: dict) -> dict:
+    """Arrival response with the run of ride `r` removed (it has arrived)."""
+    events = [
+        e
+        for e in arrivals["stopEvents"]
+        if not (
+            e["transportation"].get("number") == r["line"]
+            and str((e["transportation"].get("properties") or {}).get("tripCode")) == r["trip_code"]
+        )
+    ]
+    return {**arrivals, "stopEvents": events}
+
+
+async def test_exit_trip_reports_arrival(hass: HomeAssistant, aioclient_mock, fixture, at):
+    at("13:39")
+    mock_ride(aioclient_mock, fixture)
+    entry = await setup(hass, exit_trip(RIDE_LATE))
+    st = state_of(hass, entry, "RNV 3 13:45 exit")
+    assert st.state == "delayed"
+    assert st.attributes["delay_min"] == RIDE_LATE["arrival_delay_min"]
+    assert st.attributes["exit_stop"] == RIDE_STOP_B["name"]
+    assert st.attributes["arrival_planned"] == "2026-12-15T13:52:00+01:00"
+    assert st.attributes["arrival_estimated"] == "2026-12-15T13:53:48+01:00"
+
+
+async def test_requests_deduplicated_per_stop_and_mode(
+    hass: HomeAssistant, aioclient_mock, fixture, freezer, at
+):
+    at("13:39")
+    mock_ride(aioclient_mock, fixture)
+    await setup(hass, exit_trip(RIDE_LATE), exit_trip(RIDE_ON_TIME))
+    assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 1
+    assert len(requests(aioclient_mock, RIDE_STOP_B["id"], "arr")) == 1
+    assert aioclient_mock.call_count == 2
+    await next_poll(hass, freezer)
+    assert aioclient_mock.call_count == 4
+
+
+async def test_no_departure_request_after_departure(
+    hass: HomeAssistant, aioclient_mock, fixture, freezer, at
+):
+    at("13:50")  # RNV 5 departs 13:51 on time, arrives 13:56
+    mock_ride(aioclient_mock, fixture)
+    entry = await setup(hass, exit_trip(RIDE_ON_TIME))
+    await next_poll(hass, freezer)  # 13:52:30
+    assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 1
+    assert len(requests(aioclient_mock, RIDE_STOP_B["id"], "arr")) == 2
+    assert state_of(hass, entry, "RNV 5 13:51 exit").state == "on_time"
+
+
+async def test_early_arrival_shows_inactive(hass: HomeAssistant, aioclient_mock, fixture, freezer, at):
+    at("13:47")  # RNV 3 left 13:45, planned arrival 13:52
+    mock_ride(aioclient_mock, fixture)
+    entry = await setup(hass, exit_trip(RIDE_LATE))
+    assert state_of(hass, entry, "RNV 3 13:45 exit").state == "delayed"
+
+    aioclient_mock.clear_requests()
+    mock_ride(aioclient_mock, fixture, arrivals=without_run(fixture(ARR_FIXTURE), RIDE_LATE))
+    await next_poll(hass, freezer)  # 13:49:30, gone from the arrival list
+    assert state_of(hass, entry, "RNV 3 13:45 exit").state == "inactive"
+
+
+async def test_arrival_request_starts_before_planned_arrival(
+    hass: HomeAssistant, aioclient_mock, fixture, at
+):
+    # far ahead of the arrival, a busy exit stop's list from now would not reach the run
+    at("13:05")
+    mock_ride(aioclient_mock, fixture)
+    await setup(hass, exit_trip(RIDE_LATE))
+    (q,) = requests(aioclient_mock, RIDE_STOP_B["id"], "arr")
+    assert (q["itdDate"], q["itdTime"]) == ("20261215", "1342")  # planned arrival 13:52 - 10 min
+    (q,) = requests(aioclient_mock, RIDE_STOP_A["id"], "dep")
+    assert "itdTime" not in q

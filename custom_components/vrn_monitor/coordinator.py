@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -15,9 +15,13 @@ from homeassistant.util import dt as dt_util
 
 from .api import VrnApiError, VrnClient
 from .const import (
+    ARRIVAL_LEAD,
     CONF_ACTIVE_ENTITY,
+    CONF_ARRIVAL,
     CONF_DAYS,
     CONF_DEPARTURE,
+    CONF_EXIT_STOP_ID,
+    CONF_EXIT_STOP_NAME,
     CONF_LINE,
     CONF_PLATFORM,
     CONF_STOP_ID,
@@ -29,7 +33,16 @@ from .const import (
     SUBENTRY_TRIP,
     UPDATE_INTERVAL,
 )
-from .vrn import Trip, in_window, parse_departure, trip_status
+from .vrn import (
+    Trip,
+    arrival_at,
+    departure_active,
+    find_arrival,
+    in_window,
+    parse_departure,
+    run_day,
+    trip_status,
+)
 
 type VrnConfigEntry = ConfigEntry[VrnCoordinator]
 
@@ -40,6 +53,8 @@ class VrnData:
     active: bool
     departures: dict[str, dict] = field(default_factory=dict)  # stop_id -> DM response
     errors: dict[str, str] = field(default_factory=dict)  # stop_id -> error message
+    arrivals: dict[str, dict] = field(default_factory=dict)  # exit stop_id -> arrival monitor response
+    arrival_errors: dict[str, str] = field(default_factory=dict)  # exit stop_id -> error message
 
 
 def trip_from_subentry(data: dict) -> Trip:
@@ -50,6 +65,9 @@ def trip_from_subentry(data: dict) -> Trip:
         platform=data[CONF_PLATFORM],
         departure=parse_departure(data[CONF_DEPARTURE]),
         days=tuple(data[CONF_DAYS]),
+        exit_stop_id=data.get(CONF_EXIT_STOP_ID),
+        exit_stop_name=data.get(CONF_EXIT_STOP_NAME),
+        arrival=parse_departure(data[CONF_ARRIVAL]) if data.get(CONF_ARRIVAL) else None,
     )
 
 
@@ -65,6 +83,10 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         }
         # subentry_id -> estimate seen at the last check; keeps the window open while a bus is late
         self.last_estimated: dict[str, datetime] = {}
+        # trips with exit stop: arrival estimate seen at the last check, and the planned arrival of
+        # the run last seen in the exit stop's arrival list (gone afterwards = arrived)
+        self.last_arrival_estimated: dict[str, datetime] = {}
+        self.seen_at_exit: dict[str, datetime] = {}
 
     @property
     def window_min(self) -> int:
@@ -82,25 +104,63 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         data = VrnData(now=dt_util.now(), active=self._active())
         if not data.active:
             return data
-        stops = sorted(
-            {
-                trip.stop_id
-                for sub_id, trip in self.trips.items()
-                if in_window(trip, data.now, self.window_min, last_estimated=self.last_estimated.get(sub_id))
-            }
-        )
-        results = await asyncio.gather(*(self.client.departures(s) for s in stops), return_exceptions=True)
-        for stop_id, res in zip(stops, results, strict=True):
+        departure_stops: set[str] = set()
+        arrival_from: dict[str, datetime] = {}  # exit stop -> earliest planned arrival watched
+        for sub_id, trip in self.trips.items():
+            boarding, arrival = self._needed(sub_id, data.now)
+            if boarding:
+                departure_stops.add(trip.stop_id)
+            if arrival is not None and trip.exit_stop_id is not None:
+                arrival_from[trip.exit_stop_id] = min(arrival, arrival_from.get(trip.exit_stop_id, arrival))
+
+        requests = [("dep", s, self.client.departures(s)) for s in sorted(departure_stops)] + [
+            ("arr", s, self.client.arrivals(s, at=_arrivals_start(arrival_from[s], data.now)))
+            for s in sorted(arrival_from)
+        ]
+        results = await asyncio.gather(*(r[2] for r in requests), return_exceptions=True)
+        for (mode, stop_id, _), res in zip(requests, results, strict=True):
             if isinstance(res, VrnApiError):
-                data.errors[stop_id] = str(res)
+                (data.errors if mode == "dep" else data.arrival_errors)[stop_id] = str(res)
             elif isinstance(res, BaseException):
                 raise res
             else:
-                data.departures[stop_id] = res
+                (data.departures if mode == "dep" else data.arrivals)[stop_id] = res
         for sub_id in self.trips:
-            if estimated := self._status(sub_id, data)["estimated"]:
-                self.last_estimated[sub_id] = datetime.fromisoformat(estimated)
+            self._remember(sub_id, data)
         return data
+
+    def _run_day(self, sub_id: str, now: datetime) -> date | None:
+        return run_day(
+            self.trips[sub_id],
+            now,
+            self.window_min,
+            last_estimated=self.last_estimated.get(sub_id),
+            last_arrival_estimated=self.last_arrival_estimated.get(sub_id),
+        )
+
+    def _needed(self, sub_id: str, now: datetime) -> tuple[bool, datetime | None]:
+        """(boarding stop's departures needed, planned arrival if the exit stop's arrivals are needed)."""
+        trip = self.trips[sub_id]
+        last_estimated = self.last_estimated.get(sub_id)
+        if not trip.has_exit:
+            return in_window(trip, now, self.window_min, last_estimated=last_estimated), None
+        if (day := self._run_day(sub_id, now)) is None:
+            return False, None
+        return departure_active(trip, day, now, self.window_min, last_estimated), arrival_at(trip, day)
+
+    def _remember(self, sub_id: str, data: VrnData) -> None:
+        """Keep what the next check needs: estimates (late extension) and whether the run was at the exit."""
+        status = self._status(sub_id, data)
+        if status["estimated"]:
+            self.last_estimated[sub_id] = datetime.fromisoformat(status["estimated"])
+        if status["arrival_estimated"]:
+            self.last_arrival_estimated[sub_id] = datetime.fromisoformat(status["arrival_estimated"])
+        trip = self.trips[sub_id]
+        arrivals = data.arrivals.get(trip.exit_stop_id) if trip.exit_stop_id else None
+        if arrivals is not None and status["arrival_planned"]:
+            planned_arrival = datetime.fromisoformat(status["arrival_planned"])
+            if find_arrival(arrivals, line=trip.line, planned=planned_arrival) is not None:
+                self.seen_at_exit[sub_id] = planned_arrival
 
     def trip_status(self, subentry_id: str) -> dict[str, Any]:
         """Current status of one trip, from the last update."""
@@ -108,6 +168,10 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
 
     def _status(self, subentry_id: str, data: VrnData) -> dict[str, Any]:
         trip = self.trips[subentry_id]
+        seen_at_exit = False
+        if trip.has_exit and (day := self._run_day(subentry_id, data.now)) is not None:
+            seen_at_exit = self.seen_at_exit.get(subentry_id) == arrival_at(trip, day)
+        exit_stop = trip.exit_stop_id or ""
         return trip_status(
             trip,
             data.now,
@@ -116,4 +180,14 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
             dm=data.departures.get(trip.stop_id),
             error=data.errors.get(trip.stop_id),
             last_estimated=self.last_estimated.get(subentry_id),
+            arrivals=data.arrivals.get(exit_stop),
+            arrival_error=data.arrival_errors.get(exit_stop),
+            last_arrival_estimated=self.last_arrival_estimated.get(subentry_id),
+            seen_at_exit=seen_at_exit,
         )
+
+
+def _arrivals_start(earliest_arrival: datetime, now: datetime) -> datetime | None:
+    """Start of the arrival monitor: shortly before the earliest planned arrival, or now (None)."""
+    start = earliest_arrival - ARRIVAL_LEAD
+    return start if start > now else None
