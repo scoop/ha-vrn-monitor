@@ -82,7 +82,8 @@ ist sie angekommen: `inactive`.
   vor der planmäßigen Ankunft abgefragt (an großen Haltestellen reichen 40 Einträge ab jetzt nur
   rund 20 min weit).
 - Pro Haltestelle und Art (Abfahrten/Ankünfte) eine Abfrage, egal wie viele Fahrten dort beobachtet
-  werden.
+  werden. Ausnahme: Liegen die Ankünfte mehrerer Fahrten am selben Ausstieg mehr als 10 min
+  auseinander, bekommt jede Gruppe eine eigene Ankunftsabfrage.
 - Der VRN erlaubt 2.500 Anfragen pro Stunde; selbst zehn Haltestellen gleichzeitig liegen bei 240/h.
 
 ## Push-Blueprint

@@ -110,17 +110,18 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         if not data.active:
             return data
         departure_stops: set[str] = set()
-        arrival_from: dict[str, datetime] = {}  # exit stop -> earliest planned arrival watched
+        arrivals_watched: dict[str, list[datetime]] = {}  # exit stop -> planned arrivals watched
         for sub_id, trip in self.trips.items():
             boarding, arrival = self._needed(sub_id, data.now)
             if boarding:
                 departure_stops.add(trip.stop_id)
             if arrival is not None and trip.exit_stop_id is not None:
-                arrival_from[trip.exit_stop_id] = min(arrival, arrival_from.get(trip.exit_stop_id, arrival))
+                arrivals_watched.setdefault(trip.exit_stop_id, []).append(arrival)
 
         requests = [("dep", s, self.client.departures(s)) for s in sorted(departure_stops)] + [
-            ("arr", s, self.client.arrivals(s, at=_arrivals_start(arrival_from[s], data.now)))
-            for s in sorted(arrival_from)
+            ("arr", s, self.client.arrivals(s, at=start))
+            for s in sorted(arrivals_watched)
+            for start in _arrival_starts(arrivals_watched[s], data.now)
         ]
         results = await asyncio.gather(*(r[2] for r in requests), return_exceptions=True)
         for (mode, stop_id, _), res in zip(requests, results, strict=True):
@@ -128,8 +129,12 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
                 (data.errors if mode == "dep" else data.arrival_errors)[stop_id] = str(res)
             elif isinstance(res, BaseException):
                 raise res
+            elif mode == "dep":
+                data.departures[stop_id] = res
+            elif stop_id in data.arrivals:  # several start times at one exit stop: one list
+                data.arrivals[stop_id]["stopEvents"] += res["stopEvents"]
             else:
-                (data.departures if mode == "dep" else data.arrivals)[stop_id] = res
+                data.arrivals[stop_id] = res
         for sub_id in self.trips:
             self._remember(sub_id, data)
         return data
@@ -207,7 +212,14 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
         )
 
 
-def _arrivals_start(earliest_arrival: datetime, now: datetime) -> datetime | None:
-    """Start of the arrival monitor: shortly before the earliest planned arrival, or now (None)."""
-    start = earliest_arrival - ARRIVAL_LEAD
-    return start if start > now else None
+def _arrival_starts(planned_arrivals: list[datetime], now: datetime) -> list[datetime | None]:
+    """Start times of the arrival requests for one exit stop (None = from now).
+
+    Each watched arrival needs a list starting ARRIVAL_LEAD before it (or now, if that has passed);
+    a list reaches ~20 min at a busy stop, so starts within ARRIVAL_LEAD of each other share one.
+    """
+    starts: list[datetime] = []
+    for start in sorted(max(arrival - ARRIVAL_LEAD, now) for arrival in planned_arrivals):
+        if not starts or start - starts[-1] > ARRIVAL_LEAD:
+            starts.append(start)
+    return [None if start <= now else start for start in starts]

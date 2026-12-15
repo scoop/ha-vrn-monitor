@@ -293,3 +293,14 @@ async def test_exit_match_remembers_run_after_departure(
     assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 3
     st = state_of(hass, entry, "RNV 3 13:45 exit")
     assert (st.state, st.attributes["delay_min"]) == ("delayed", RIDE_LATE["arrival_delay_min"])
+
+
+async def test_arrival_requests_cover_far_apart_trips(hass: HomeAssistant, aioclient_mock, fixture, at):
+    # a busy exit stop's list covers ~20 min: a trip arriving 40 min later needs its own request
+    at("13:05")
+    mock_ride(aioclient_mock, fixture)
+    later = RIDE_ON_TIME | {"departure": "14:20", "arrival": "14:32"}
+    await setup(hass, exit_trip(RIDE_LATE), exit_trip(later), window_before_min=90)
+    starts = sorted(q.get("itdTime") for q in requests(aioclient_mock, RIDE_STOP_B["id"], "arr"))
+    assert starts == ["1342", "1422"]
+    assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 1
