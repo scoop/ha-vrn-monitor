@@ -1,0 +1,3571 @@
+{
+ "version": "11.0.6.72",
+ "systemMessages": [],
+ "locations": [
+  {
+   "id": "de:08222:2417",
+   "isGlobalId": true,
+   "name": "Mannheim, Hauptbahnhof",
+   "disassembledName": "Hauptbahnhof",
+   "coord": [
+    5643340.0,
+    942869.0
+   ],
+   "type": "stop",
+   "matchQuality": 100000,
+   "isBest": true,
+   "parent": {
+    "id": "placeID:8222000:18",
+    "name": "Mannheim",
+    "type": "locality"
+   },
+   "assignedStops": [
+    {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "coord": [
+      5643340.0,
+      942869.0
+     ],
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "productClasses": [
+      0,
+      1,
+      4,
+      5,
+      6,
+      13,
+      16,
+      17
+     ],
+     "connectingMode": 100,
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   ],
+   "properties": {
+    "stopId": "6002417",
+    "downloads": [
+     {
+      "type": "SM",
+      "url": "vrn/Mannheim hbf.pdf"
+     }
+    ]
+   }
+  }
+ ],
+ "stopEvents": [
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:7:7",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "7",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643485.0,
+     942836.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "7",
+     "platform": "7",
+     "platformName": "7",
+     "plannedPlatformName": "7"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:21:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:21:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:51:00Z",
+   "transportation": {
+    "id": "ddb:90RE7:B:H:j27",
+    "name": "R-Bahn RE70",
+    "number": "RE70",
+    "product": {
+     "id": 8,
+     "class": 13,
+     "name": "R-Bahn",
+     "iconId": 6
+    },
+    "operator": {
+     "code": "DB",
+     "id": "00",
+     "name": "DB AG"
+    },
+    "destination": {
+     "id": "6002417",
+     "name": "Mannheim, Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "Regional-Express",
+     "trainType": "NRE",
+     "trainNumber": "4567",
+     "tripCode": 118,
+     "lineDisplay": "LINE",
+     "globalId": "de:rmv:00001309:",
+     "OperatorURL": "https://www.bahn.de"
+    },
+    "origin": {
+     "id": "10000010",
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RE70: WLAN verfügbar",
+     "providerCode": "A__WV",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Linie RE70: Klimaanlage",
+     "providerCode": "A__KL",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Unbefugte Personen auf der Strecke",
+     "providerCode": "ddb90RE7BH_IncidentCall118_6002417_1",
+     "type": "RTIncidentCall",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "4567-800574-8000105-122000"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:5:5",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "5",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643466.0,
+     942849.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "5",
+     "platform": "5",
+     "platformName": "5",
+     "plannedPlatformName": "5"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:25:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:25:00Z",
+   "arrivalTimeEstimated": "2026-12-15T13:10:00Z",
+   "transportation": {
+    "id": "ddb:98X42:P:H:j27",
+    "name": "ICE 1075 InterCityExpress",
+    "number": "1075",
+    "description": "(Kiel -) Hamburg - Bremen - Münster - Dortmund - Köln - Stuttgart - München",
+    "product": {
+     "id": 0,
+     "class": 16,
+     "name": "Zug",
+     "iconId": 6
+    },
+    "operator": {
+     "code": "DBFV",
+     "id": "80",
+     "name": "DB Fernverkehr AG"
+    },
+    "destination": {
+     "id": "80000689",
+     "name": "München Hbf",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "InterCityExpress",
+     "trainType": "ICE",
+     "trainNumber": "1075",
+     "tripCode": 292,
+     "specialFares": "ICE_ROUTE",
+     "lineDisplay": "TRAIN",
+     "attributes": [
+      "HIGHSPEEDTRAIN",
+      "LONG_DISTANCE_TRAINS",
+      "SUPPLEMENT"
+     ]
+    },
+    "origin": {
+     "id": "28500655",
+     "name": "Hamburg-Altona",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrradmitnahme reservierungspflichtig",
+     "providerCode": "A__FR",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Komfort Check-in verfügbar - wenn möglich bitte einchecken",
+     "providerCode": "A__CK",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Unbefugte Personen auf der Strecke",
+     "providerCode": "ddb98X42PH_IncidentCall292_6002417_1",
+     "type": "RTIncidentCall",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "1075-80-8002553-072500",
+    "lineType": [
+     "HIGHSPEEDTRAIN",
+     "LONG_DISTANCE_TRAINS",
+     "SUPPLEMENT"
+    ]
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:11:11",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "11",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643526.0,
+     942811.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "11",
+     "platform": "11",
+     "platformName": "11",
+     "plannedPlatformName": "11"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:35:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:35:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:41:00Z",
+   "transportation": {
+    "id": "ddb:92V01: :H:j27",
+    "name": "S-Bahn S1",
+    "disassembledName": "S1",
+    "number": "S1",
+    "description": "Homburg (Saar) Hbf - Mannheim Hbf - Heidelberg Hbf - Osterburken",
+    "product": {
+     "id": 3,
+     "class": 1,
+     "name": "S-Bahn",
+     "iconId": 2
+    },
+    "operator": {
+     "code": "DB",
+     "id": "00",
+     "name": "DB AG"
+    },
+    "destination": {
+     "id": "6008200",
+     "name": "Osterburken, Bahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "S-Bahn",
+     "trainType": "S",
+     "trainNumber": "38125",
+     "tripCode": 63,
+     "lineDisplay": "LINE",
+     "OperatorURL": "https://www.bahn.de"
+    },
+    "origin": {
+     "id": "37100005",
+     "name": "Homburg (Saar) Hbf",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie S1: Klimaanlage",
+     "providerCode": "A__KL",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "38125-801539-8000176-115400"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:37:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:37:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:40:18Z",
+   "transportation": {
+    "id": "vrn:13065: :H:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Viernheim - Mannheim - Heidelberg - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6004146",
+     "name": "Heidelberg",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 207,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6004146",
+     "name": "Weinheim, Alter OEG-Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "558690-00373-1"
+   }
+  },
+  {
+   "location": {
+    "id": "de:08222:2417:1:1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "1",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643420.0,
+     942885.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "1",
+     "platform": "1",
+     "platformName": "1",
+     "plannedPlatformName": "1"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:39:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:39:00Z",
+   "transportation": {
+    "id": "ddb:98X82:A:R:j27",
+    "name": "RHT 9552 TGV",
+    "number": "9552",
+    "description": "Frankfurt (Main) - Karlsruhe / Saarbrücken - Paris",
+    "product": {
+     "id": 0,
+     "class": 16,
+     "name": "Zug",
+     "iconId": 6
+    },
+    "operator": {
+     "code": "DBFV",
+     "id": "80",
+     "name": "DB Fernverkehr AG"
+    },
+    "destination": {
+     "id": "37100008",
+     "name": "Saarbrücken Hbf",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "TGV",
+     "trainType": "RHT",
+     "trainNumber": "9552",
+     "tripCode": 349,
+     "specialFares": "ICE_ROUTE",
+     "lineDisplay": "TRAIN",
+     "attributes": [
+      "HIGHSPEEDTRAIN",
+      "LONG_DISTANCE_TRAINS",
+      "SUPPLEMENT"
+     ]
+    },
+    "origin": {
+     "id": "10000010",
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Plätze oben und unten buchbar",
+     "providerCode": "A__OU",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "lineType": [
+     "HIGHSPEEDTRAIN",
+     "LONG_DISTANCE_TRAINS",
+     "SUPPLEMENT"
+    ]
+   }
+  },
+  {
+   "location": {
+    "id": "de:08222:2417:1:1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "type": "platform",
+    "coord": [
+     5643420.0,
+     942885.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "1",
+     "platform": "1"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:39:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:39:00Z",
+   "transportation": {
+    "id": "snc:67a03:0:R:26r",
+    "name": "ICE",
+    "product": {
+     "id": 23,
+     "class": 16,
+     "name": "ICE",
+     "iconId": 6
+    },
+    "operator": {
+     "id": "x0008",
+     "name": "SNCF"
+    },
+    "destination": {
+     "id": "75040011",
+     "name": "Paris Est",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "tripCode": 11,
+     "specialFares": "ROUTE_OUTSIDE_OF_TRANSPORT_AUTHORITY_AREA",
+     "lineDisplay": "LINE",
+     "OperatorURL": "http://www.sncf.com",
+     "attributes": [
+      "LONG_DISTANCE_TRAINS",
+      "SUPPLEMENT",
+      "DIFFERENT_FARES"
+     ]
+    },
+    "origin": {
+     "id": "10000010",
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "DIFFERENT_FARES": "1",
+    "lineType": [
+     "LONG_DISTANCE_TRAINS",
+     "SUPPLEMENT"
+    ]
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643265.0,
+     942851.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "B",
+     "platformName": "Bstg. B",
+     "plannedPlatformName": "Bstg. B"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:40:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:40:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:41:48Z",
+   "transportation": {
+    "id": "vrn:08004:s:H:j27",
+    "name": "Straßenbahn RNV 4",
+    "disassembledName": "4",
+    "number": "RNV 4",
+    "description": "Bad Dürkheim - LU Oggersheim - LU Hbf - Berliner Platz - MA Hbf - Wasserturm - Paradeplatz - Bonifatiuskirche - Hessische Str. - Waldfriedhof",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002650",
+     "name": "Waldhof, Waldfriedhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "RHT",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 288,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:00024:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005700",
+     "name": "Oggersheim, Comeniusstr.",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "155708-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:42:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:42:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:44:36Z",
+   "transportation": {
+    "id": "vrn:08003:s:R:j27",
+    "name": "Straßenbahn RNV 3",
+    "disassembledName": "3",
+    "number": "RNV 3",
+    "description": "MA Sandhofen - Luzenberg - Paradeplatz - Wasserturm - MA Hbf - Lindenhof - Neckarau West - MA Rheingoldhalle",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002501",
+     "name": "Neckarau, Rheingoldhalle",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "RHT",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 51,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02003:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002567",
+     "name": "Sandhofen",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596882-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:43:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:43:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:44:12Z",
+   "transportation": {
+    "id": "vrn:08001: :R:j27",
+    "name": "Straßenbahn RNV 1",
+    "disassembledName": "1",
+    "number": "RNV 1",
+    "description": "MA Schönau - Waldhof - Paradeplatz - MA Hbf - Neckarau - MA Rheinau Bf",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002525",
+     "name": "MA-Rheinau, Bahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "RHT",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 76,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02001:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005553",
+     "name": "Schönau",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596424-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:43:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:43:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:52:12Z",
+   "transportation": {
+    "id": "vrn:08009:s:R:j27",
+    "name": "Straßenbahn RNV 9",
+    "disassembledName": "9",
+    "number": "RNV 9",
+    "description": "Bad Dürkheim - Ludwigshafen - MA Hauptbahnhof - MA Neuostheim (- RNV-Express Mannheim - Edingen - Heidelberg)",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002429",
+     "name": "Mannheim, Luisenp./Technoseum",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "RHT",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 87,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02009:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6000116",
+     "name": "Bad Dürkheim, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "320093-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:8:10",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "10",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643516.0,
+     942812.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "8",
+     "platform": "10",
+     "platformName": "10",
+     "plannedPlatformName": "10"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:43:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:43:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:44:00Z",
+   "transportation": {
+    "id": "ddb:92V05:Q:R:j27",
+    "name": "S-Bahn S5",
+    "disassembledName": "S5",
+    "number": "S5",
+    "description": "Mainz - Worms - Ludwigshafen - Mannheim - Bensheim",
+    "product": {
+     "id": 3,
+     "class": 1,
+     "name": "S-Bahn",
+     "iconId": 2
+    },
+    "operator": {
+     "code": "DB",
+     "id": "00",
+     "name": "DB AG"
+    },
+    "destination": {
+     "id": "6000236",
+     "name": "Bensheim, Bahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "S-Bahn",
+     "trainType": "S",
+     "trainNumber": "38513",
+     "tripCode": 415,
+     "lineDisplay": "LINE",
+     "OperatorURL": "https://www.bahn.de"
+    },
+    "origin": {
+     "id": "6009037",
+     "name": "Mainz, Hauptbahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie S5: Klimaanlage",
+     "providerCode": "A__KL",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "38513-801518-8000240-122000"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:44:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:44:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:44:36Z",
+   "transportation": {
+    "id": "vrn:08006:s:H:j27",
+    "name": "Straßenbahn RNV 6",
+    "disassembledName": "6",
+    "number": "RNV 6",
+    "description": "MA Neuostheim - Wasserturm - Paradeplatz - Lu Rheingh.",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002181",
+     "name": "Oppau,Fritz-Ha.-Str.BASF12+13",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 55,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02006:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002522",
+     "name": "Neuostheim",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "335944-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:7:7",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "7",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643485.0,
+     942836.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "7",
+     "platform": "7",
+     "platformName": "7",
+     "plannedPlatformName": "7"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:45:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:45:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:45:00Z",
+   "transportation": {
+    "id": "ddb:90RE6:0:H:j27",
+    "name": "R-Bahn RE60",
+    "number": "RE60",
+    "product": {
+     "id": 8,
+     "class": 13,
+     "name": "R-Bahn",
+     "iconId": 6
+    },
+    "operator": {
+     "code": "DB",
+     "id": "00",
+     "name": "DB AG"
+    },
+    "destination": {
+     "id": "6002417",
+     "name": "Mannheim, Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "Regional-Express",
+     "trainType": "NRE",
+     "trainNumber": "4665",
+     "tripCode": 67,
+     "lineDisplay": "LINE",
+     "globalId": "de:rmv:00001307:",
+     "OperatorURL": "https://www.bahn.de"
+    },
+    "origin": {
+     "id": "10000010",
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RE60: WLAN verfügbar",
+     "providerCode": "A__WV",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Linie RE60: Klimaanlage",
+     "providerCode": "A__KL",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Verspätung eines vorausfahrenden Zuges",
+     "providerCode": "ddb90RE60H_IncidentCall67_6002417_1",
+     "type": "RTIncidentCall",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "4665-800574-8000105-123400"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:45:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:45:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:46:48Z",
+   "transportation": {
+    "id": "vrn:08006:s:R:j27",
+    "name": "Straßenbahn RNV 6",
+    "disassembledName": "6",
+    "number": "RNV 6",
+    "description": "LU Rheingönheim - Am Schwanen - LU Berliner Platz - MA Neuostheim",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002522",
+     "name": "Neuostheim",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 173,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02006:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002181",
+     "name": "Oppau,Fritz-Ha.-Str.BASF12+13",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "379841-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:46:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:46:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:46:54Z",
+   "transportation": {
+    "id": "vrn:08001: :H:j27",
+    "name": "Straßenbahn RNV 1",
+    "disassembledName": "1",
+    "number": "RNV 1",
+    "description": "MA Rheinau Bf - Neckarau - MA Hbf - Paradeplatz - Waldhof - MA Schönau",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6005553",
+     "name": "Schönau",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "NRE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 216,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02001:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002525",
+     "name": "MA-Rheinau, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596195-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:46:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:46:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:53:42Z",
+   "transportation": {
+    "id": "vrn:17060: :H:j27",
+    "name": "Bus RNV 60",
+    "disassembledName": "60",
+    "number": "RNV 60",
+    "description": "MA Pfeifferswörth - Ulmenweg - Herzogenried - Neckarstadt West - Hafenstraße - Schloss - Universität - MA Hauptbahnhof - MA Oststadt",
+    "product": {
+     "id": 1,
+     "class": 5,
+     "name": "Bus",
+     "iconId": 3
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002406",
+     "name": "Mannheim, Fernmeldeturm",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "NRE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 80,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02060:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002464",
+     "name": "Mannheim, Pfeifferswörth",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "50343-00217-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:47:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:47:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:47:06Z",
+   "transportation": {
+    "id": "vrn:13065: :H:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Viernheim - Mannheim - Heidelberg - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6003479",
+     "name": "Heidelberg",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "NRE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 276,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005547",
+     "name": "Käfertal, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "506311-00373-1"
+   }
+  },
+  {
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:47:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:47:00Z",
+   "transportation": {
+    "id": "vrn:17061: :H:j27",
+    "name": "Bus RNV 61",
+    "disassembledName": "61",
+    "number": "RNV 61",
+    "description": "Pfalzplatz - MA Hbf - Neckarstadt West - \r\nHerzogenriedbad - Bonifatiuskirche - Wohlgelegen EKZ",
+    "product": {
+     "id": 1,
+     "class": 5,
+     "name": "Bus",
+     "iconId": 3
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002765",
+     "name": "Mannheim, Wohlgelegen EKZ",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "NRE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 663,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02061:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005560",
+     "name": "Lindenhof, Pfalzplatz",
+     "type": "stop"
+    }
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643265.0,
+     942851.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "B",
+     "platformName": "Bstg. B",
+     "plannedPlatformName": "Bstg. B"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:47:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:47:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:47:24Z",
+   "transportation": {
+    "id": "vrn:08003:s:H:j27",
+    "name": "Straßenbahn RNV 3",
+    "disassembledName": "3",
+    "number": "RNV 3",
+    "description": "MA Rheingoldhalle - Neckarau West - Lindenhof - MA Hbf - Wasserturm - Paradeplatz - Luzenberg - MA Sandhofen",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002567",
+     "name": "Sandhofen",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "NRE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 180,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02003:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002501",
+     "name": "Neckarau, Rheingoldhalle",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "624227-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C",
+     "realtimeStatus": [
+      "STOP_CANCELLED"
+     ]
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:48:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:48:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:49:00Z",
+   "transportation": {
+    "id": "vrn:08004:a:R:j27",
+    "name": "Straßenbahn RNV 4A",
+    "disassembledName": "4A",
+    "number": "RNV 4A",
+    "description": "Käfertaler Wald - Bonifatiuskirche - Paradeplatz - Wasserturm MA Hbf  - LU Berliner Platz - LU Hbf - LU Oggersheim -  Bad Dürkheim",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6005700",
+     "name": "Oggersheim, Comeniusstr.",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "NRE",
+     "isROP": true,
+     "tripCode": 118,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02004:a",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002375",
+     "name": "Käfertal, Käfertaler Wald",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RNV 4A: als Linie 4A",
+     "providerCode": "A1",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "529205-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:8:9",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "9",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643502.0,
+     942821.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "8",
+     "platform": "9",
+     "platformName": "9",
+     "plannedPlatformName": "9"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:49:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:49:00Z",
+   "arrivalTimeEstimated": "2026-12-15T13:00:00Z",
+   "transportation": {
+    "id": "ddb:920S9:F:H:j27",
+    "name": "S-Bahn S9",
+    "number": "S9",
+    "product": {
+     "id": 3,
+     "class": 1,
+     "name": "S-Bahn",
+     "iconId": 2
+    },
+    "operator": {
+     "code": "DB",
+     "id": "00",
+     "name": "DB AG"
+    },
+    "destination": {
+     "id": "7000090",
+     "name": "Karlsruhe Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "S-Bahn",
+     "trainType": "S",
+     "trainNumber": "38921",
+     "tripCode": 63,
+     "lineDisplay": "LINE",
+     "globalId": "de:nvbw:92V09_:",
+     "OperatorURL": "https://www.bahn.de"
+    },
+    "origin": {
+     "id": "6000990",
+     "name": "Groß-Rohrheim, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "infos": [
+    {
+     "timestamps": {
+      "creation": "2026-12-15T12:02:00Z"
+     },
+     "priority": "normal",
+     "id": "db-him-dds-pu-2732531-0",
+     "version": 6,
+     "type": "tripMessage",
+     "properties": {
+      "publisher": "ems.comm.addinfo",
+      "infoType": "tripMessage",
+      "providerCode": "db-him-dds-pu"
+     },
+     "infoLinks": [
+      {
+       "urlText": "RB62, RE70 und S9 im Raum Biblis: Es kommt zu Folgeverspätungen und es kann zu Teilausfällen kommen. Der Grund waren unbefugte Personen auf der Strecke.",
+       "url": "https://www.bahn.de/p/view/service/aktuell/index.shtml",
+       "content": "RB62, RE70 und S9 im Raum Biblis: Es kommt zu Folgeverspätungen und es kann zu Teilausfällen kommen. Der Grund waren unbefugte Personen auf der Strecke.",
+       "title": "RB62, RE70 und S9 im Raum Biblis: Es kommt zu Folgeverspätungen und es kann zu Teilausfällen kommen. Der Grund waren unbefugte Personen auf der Strecke.",
+       "additionalText": "Auf der RB62, RE70 und S9 kommt es im Raum Biblis zu Folgeverspätungen und es kann zu Teilausfällen kommen. Der Grund waren unbefugte Personen auf der Strecke."
+      }
+     ]
+    }
+   ],
+   "hints": [
+    {
+     "content": "Linie S9: Klimaanlage",
+     "providerCode": "A__KL",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "38921-801518-8002391-132200"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643265.0,
+     942851.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "B",
+     "platformName": "Bstg. B",
+     "plannedPlatformName": "Bstg. B"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:50:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:50:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:52:30Z",
+   "transportation": {
+    "id": "vrn:08004:a:H:j27",
+    "name": "Straßenbahn RNV 4A",
+    "disassembledName": "4A",
+    "number": "RNV 4A",
+    "description": "Bad Dürkheim - LU Oggersheim - LU Hbf - Berliner Platz - MA Hbf - Wasserturm - Paradeplatz - Bonifatiuskirche - Käfertal Wald",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002375",
+     "name": "Käfertal, Käfertaler Wald",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isROP": true,
+     "tripCode": 27,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02004:a",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005700",
+     "name": "Oggersheim, Comeniusstr.",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RNV 4A: als Linie 4A",
+     "providerCode": "A1",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "597077-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:52:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:52:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:52:00Z",
+   "transportation": {
+    "id": "vrn:13015: :H:j27",
+    "name": "Straßenbahn RNV 15",
+    "disassembledName": "15",
+    "number": "RNV 15",
+    "description": "Heddesheim - Wallstadt Ost - MA Käfertal Bf - Universitätsklinikum - MA Hbf - Berliner Platz - LU Hbf - Ebertpark",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002417",
+     "name": "Mannheim, Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 197,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02015:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005547",
+     "name": "Käfertal, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "228957-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:52:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:52:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:53:48Z",
+   "transportation": {
+    "id": "vrn:08003:s:R:j27",
+    "name": "Straßenbahn RNV 3",
+    "disassembledName": "3",
+    "number": "RNV 3",
+    "description": "MA Sandhofen - Luzenberg - Paradeplatz - Wasserturm - MA Hbf - Lindenhof - Neckarau West - MA Rheingoldhalle",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002501",
+     "name": "Neckarau, Rheingoldhalle",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 52,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02003:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002567",
+     "name": "Sandhofen",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596782-00373-1"
+   }
+  },
+  {
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:53:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:53:00Z",
+   "transportation": {
+    "id": "vrn:08001: :R:j27",
+    "name": "Straßenbahn RNV 1",
+    "disassembledName": "1",
+    "number": "RNV 1",
+    "description": "MA Schönau - Waldhof - Paradeplatz - MA Hbf - Neckarau - MA Rheinau Bf",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002525",
+     "name": "MA-Rheinau, Bahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 77,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02001:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005553",
+     "name": "Schönau",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596076-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:54:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:54:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:54:00Z",
+   "transportation": {
+    "id": "vrn:08006:a:H:j27",
+    "name": "Straßenbahn RNV 6A",
+    "disassembledName": "6A",
+    "number": "RNV 6A",
+    "description": "MA Neuostheim - Wasserturm - Paradeplatz - Lu Rheingh.",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002181",
+     "name": "Oppau,Fritz-Ha.-Str.BASF12+13",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 196,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02006:a",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6003894",
+     "name": "Neuhermsheim, SAP Arena S-Bf. (RNV)",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RNV 6A: als Linie 6A",
+     "providerCode": "A1",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "113443-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:55:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:55:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:55:00Z",
+   "transportation": {
+    "id": "vrn:08009:s:H:j27",
+    "name": "Straßenbahn RNV 9",
+    "disassembledName": "9",
+    "number": "RNV 9",
+    "description": "(RNV-Express Heidelberg - Edingen - Mannheim -) MA Neuostheim - MA Hauptbahnhof - Ludwigshafen - Bad Dürkheim",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6000116",
+     "name": "Bad Dürkheim, Bahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 32,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02009:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002429",
+     "name": "Mannheim, Luisenp./Technoseum",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "502824-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:8:10",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "10a",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643516.0,
+     942812.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "8",
+     "platform": "10",
+     "platformName": "10a",
+     "plannedPlatformName": "10a"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:55:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:55:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:55:00Z",
+   "transportation": {
+    "id": "ddb:920S3:D:H:j27",
+    "name": "S-Bahn S3",
+    "number": "S3",
+    "product": {
+     "id": 3,
+     "class": 1,
+     "name": "S-Bahn",
+     "iconId": 2
+    },
+    "operator": {
+     "code": "DB",
+     "id": "00",
+     "name": "DB AG"
+    },
+    "destination": {
+     "id": "7000090",
+     "name": "Karlsruhe Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "S-Bahn",
+     "trainType": "S",
+     "trainNumber": "38345",
+     "tripCode": 321,
+     "lineDisplay": "LINE",
+     "globalId": "de:rlp:s3:",
+     "OperatorURL": "https://www.bahn.de"
+    },
+    "origin": {
+     "id": "6009085",
+     "name": "Germersheim, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie S3: Klimaanlage",
+     "providerCode": "A__KL",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "38345-801539-8000376-131400"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:55:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:55:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:55:00Z",
+   "transportation": {
+    "id": "vrn:08006:a:R:j27",
+    "name": "Straßenbahn RNV 6A",
+    "disassembledName": "6A",
+    "number": "RNV 6A",
+    "description": "LU Rheingönheim - Am Schwanen - LU Berliner Platz - MA Neuostheim",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6003894",
+     "name": "Neuhermsheim, SAP Arena S-Bf. (RNV)",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 90,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02006:a",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002181",
+     "name": "Oppau,Fritz-Ha.-Str.BASF12+13",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Linie RNV 6A: als Linie 6A",
+     "providerCode": "A1",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "478333-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:56:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:56:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:56:24Z",
+   "transportation": {
+    "id": "vrn:08001: :H:j27",
+    "name": "Straßenbahn RNV 1",
+    "disassembledName": "1",
+    "number": "RNV 1",
+    "description": "MA Rheinau Bf - Neckarau - MA Hbf - Paradeplatz - Waldhof - MA Schönau",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6005553",
+     "name": "Schönau",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 217,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02001:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002525",
+     "name": "MA-Rheinau, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596467-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:56:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:56:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:56:00Z",
+   "transportation": {
+    "id": "vrn:13065: :R:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Heidelberg - Mannheim - Viernheim - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6004146",
+     "name": "Mannheim Hbf - Käfertal",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 689,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6004146",
+     "name": "Weinheim, Alter OEG-Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "578836-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO2",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. A",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643273.0,
+     942839.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "A",
+     "platformName": "Bstg. A",
+     "plannedPlatformName": "Bstg. A"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:56:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:56:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:56:48Z",
+   "transportation": {
+    "id": "vrn:17061: :R:j27",
+    "name": "Bus RNV 61",
+    "disassembledName": "61",
+    "number": "RNV 61",
+    "description": "Wohlgelegen EKZ - Bonifatiuskirche - Herzogenriedbad - \r\nNeckarstadt West - MA Hbf - Pfalzplatz",
+    "product": {
+     "id": 1,
+     "class": 5,
+     "name": "Bus",
+     "iconId": 3
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6005560",
+     "name": "Lindenhof, Pfalzplatz",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 348,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02061:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002763",
+     "name": "Mannheim, Eisenlohrplatz",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "126838-00217-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:57:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:57:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:58:42Z",
+   "transportation": {
+    "id": "vrn:13065: :H:j27",
+    "name": "Straßenbahn RNV 5",
+    "disassembledName": "5",
+    "number": "RNV 5",
+    "description": "Weinheim - Viernheim - Mannheim - Heidelberg - Weinheim",
+    "product": {
+     "id": 4,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6004146",
+     "name": "Heidelberg",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 208,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02005:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6004146",
+     "name": "Weinheim, Alter OEG-Bahnhof",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht (ohne Gewähr)",
+     "providerCode": "57",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "578823-00373-1"
+   }
+  },
+  {
+   "location": {
+    "id": "de:08222:2417:3:22",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. D",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643238.0,
+     942934.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "D",
+     "platformName": "Bstg. D",
+     "plannedPlatformName": "Bstg. D"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:57:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:57:00Z",
+   "transportation": {
+    "id": "vrn:17060: :R:j27",
+    "name": "Bus RNV 60",
+    "disassembledName": "60",
+    "number": "RNV 60",
+    "description": "MA Oststadt - MA Hauptbahnhof - Universität - Schloss - Hafenstraße - Neckarstadt West - Herzogenried - Ulmenweg - MA Pfeifferswörth",
+    "product": {
+     "id": 1,
+     "class": 5,
+     "name": "Bus",
+     "iconId": 3
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002464",
+     "name": "Mannheim, Pfeifferswörth",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 221,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02060:",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002406",
+     "name": "Mannheim, Fernmeldeturm",
+     "type": "stop"
+    }
+   }
+  },
+  {
+   "isCancelled": true,
+   "realtimeStatus": [
+    "TRIP_CANCELLED",
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:5:5",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "5",
+    "type": "platform",
+    "pointType": "TRACK",
+    "coord": [
+     5643466.0,
+     942849.0
+    ],
+    "properties": {
+     "realtimeStatus": [
+      "TRIP_CANCELLED"
+     ],
+     "stopId": "6002417",
+     "area": "5",
+     "platform": "5",
+     "platformName": "5",
+     "plannedPlatformName": "5"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:57:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:57:00Z",
+   "transportation": {
+    "id": "ddb:98X22: :H:j27",
+    "name": "ICE 1177 InterCityExpress",
+    "number": "1177",
+    "description": "(Kiel -) Hamburg - Hannover - Kassel - Frankfurt - Stuttgart",
+    "product": {
+     "id": 0,
+     "class": 16,
+     "name": "Zug",
+     "iconId": 6
+    },
+    "operator": {
+     "code": "DBFV",
+     "id": "80",
+     "name": "DB Fernverkehr AG"
+    },
+    "destination": {
+     "id": "5006115",
+     "name": "Stuttgart Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainName": "InterCityExpress",
+     "trainType": "ICE",
+     "trainNumber": "1177",
+     "tripCode": 338,
+     "specialFares": "ICE_ROUTE",
+     "lineDisplay": "TRAIN",
+     "attributes": [
+      "HIGHSPEEDTRAIN",
+      "LONG_DISTANCE_TRAINS",
+      "SUPPLEMENT"
+     ]
+    },
+    "origin": {
+     "id": "27101973",
+     "name": "Kiel Hbf",
+     "type": "stop"
+    }
+   },
+   "hints": [
+    {
+     "content": "Fahrradmitnahme reservierungspflichtig",
+     "providerCode": "A__FR",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Komfort Check-in verfügbar - wenn möglich bitte einchecken",
+     "providerCode": "A__CK",
+     "type": "Timetable",
+     "properties": {
+      "subnet": "ddb"
+     }
+    },
+    {
+     "content": "Bauarbeiten",
+     "providerCode": "ddb98X22_H_IncidentCall338_6002417_1",
+     "type": "RTIncidentCall",
+     "properties": {
+      "subnet": "ddb"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "1177-80-8000199-081800",
+    "lineType": [
+     "HIGHSPEEDTRAIN",
+     "LONG_DISTANCE_TRAINS",
+     "SUPPLEMENT"
+    ]
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643265.0,
+     942851.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "B",
+     "platformName": "Bstg. B",
+     "plannedPlatformName": "Bstg. B"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:57:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:57:00Z",
+   "arrivalTimeEstimated": "2026-12-15T12:57:00Z",
+   "transportation": {
+    "id": "vrn:08003:s:H:j27",
+    "name": "Straßenbahn RNV 3",
+    "disassembledName": "3",
+    "number": "RNV 3",
+    "description": "MA Rheingoldhalle - Neckarau West - Lindenhof - MA Hbf - Wasserturm - Paradeplatz - Luzenberg - MA Sandhofen",
+    "product": {
+     "id": 2,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002567",
+     "name": "Sandhofen",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "S",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 181,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02003:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002501",
+     "name": "Neckarau, Rheingoldhalle",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "624353-00373-1"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "TRIP_CANCELLED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiW",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. C",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643243.0,
+     942944.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "C",
+     "platformName": "Bstg. C",
+     "plannedPlatformName": "Bstg. C"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T12:58:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T12:58:00Z",
+   "transportation": {
+    "id": "vrn:08004:s:R:j27",
+    "name": "Straßenbahn RNV 4",
+    "disassembledName": "4",
+    "number": "RNV 4",
+    "description": "Waldfriedhof - Hessische Str. - Bonifatiuskirche - Paradeplatz - Wasserturm MA Hbf  - LU Berliner Platz - LU Hbf - LU Oggersheim -  Bad Dürkheim",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6005700",
+     "name": "Oggersheim, Comeniusstr.",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "ICE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 644,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:00024:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6002650",
+     "name": "Waldhof, Waldfriedhof",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "596999-00373-1"
+   },
+   "isCancelled": true
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:2:BRN",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. G",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643341.0,
+     942955.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "2",
+     "platform": "G",
+     "platformName": "Bstg. G",
+     "plannedPlatformName": "Bstg. G"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T13:00:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T13:00:00Z",
+   "arrivalTimeEstimated": "2026-12-15T13:01:00Z",
+   "transportation": {
+    "id": "vrn:33710: :R:j27",
+    "name": "Bus 710",
+    "disassembledName": "710",
+    "number": "710",
+    "description": "Schwetzingen - Ketsch - Brühl - Rohrhof - Rheinau - Mannheim",
+    "product": {
+     "id": 8,
+     "class": 6,
+     "name": "Bus",
+     "iconId": 3
+    },
+    "operator": {
+     "code": "BRN",
+     "id": "17",
+     "name": "Busverkehr Rhein-Neckar GmbH"
+    },
+    "destination": {
+     "id": "6002417",
+     "name": "Mannheim, Hauptbahnhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "ICE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 237,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:02710:",
+     "OperatorURL": "https://www.dbregiobus-bawue.de/"
+    },
+    "origin": {
+     "id": "6003505",
+     "name": "Schwetzingen, Bahnhof",
+     "type": "stop"
+    }
+   },
+   "infos": [
+    {
+     "timestamps": {
+      "creation": "2026-11-20T13:13:00Z"
+     },
+     "priority": "high",
+     "id": "ems-8513",
+     "version": 2014,
+     "type": "lineInfo",
+     "properties": {
+      "publisher": "ems.comm.addinfo",
+      "infoType": "lineInfo",
+      "providerCode": "vrn"
+     },
+     "infoLinks": [
+      {
+       "urlText": "Schwetzingen: Beeinträchtigungen im Busverkehr aufgrund des Weihnachtsmarktes",
+       "url": "https://www.vrn.de/verkehrsinformationen/meldungen/ems-8513/",
+       "content": "<div>Donnerstag, den 26.11.2026 &ndash; Sonntag, den 20.12.2026:</div>\n<div>Aufgrund des Schwetzinger Weihnachtsmarktes wird der Schlossplatz voll gesperrt.</div>\n<div>&nbsp;</div>\n<div>Weitere Informationen erhalten Sie unter:&nbsp;</div>\n<div><a href=\"https://www.vrn.de/verkehrsinformationen/meldungen/ems-8513\" target=\"_blank\" rel=\"noopener\">www.vrn.de/verkehrsinformationen/</a></div>",
+       "title": "Schwetzingen: Beeinträchtigungen im Busverkehr aufgrund des Weihnachtsmarktes"
+      }
+     ]
+    }
+   ],
+   "hints": [
+    {
+     "content": "Fahrzeug behindertengerecht",
+     "providerCode": "18",
+     "type": "VehicleType",
+     "properties": {
+      "subnet": "vrn"
+     }
+    }
+   ],
+   "properties": {
+    "AVMSTripID": "2710196-8003538801000"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "isRealtimeControlled": true,
+   "location": {
+    "id": "de:08222:2417:3:RiO1",
+    "isGlobalId": true,
+    "name": "Mannheim, Hauptbahnhof",
+    "disassembledName": "Bstg. B",
+    "type": "platform",
+    "pointType": "PLATFORM",
+    "coord": [
+     5643265.0,
+     942851.0
+    ],
+    "properties": {
+     "stopId": "6002417",
+     "area": "3",
+     "platform": "B",
+     "platformName": "Bstg. B",
+     "plannedPlatformName": "Bstg. B"
+    },
+    "parent": {
+     "id": "de:08222:2417",
+     "isGlobalId": true,
+     "name": "Mannheim, Hauptbahnhof",
+     "disassembledName": "Hauptbahnhof",
+     "type": "stop",
+     "parent": {
+      "name": "Mannheim",
+      "type": "locality"
+     },
+     "properties": {
+      "stopId": "6002417"
+     }
+    }
+   },
+   "arrivalTimePlanned": "2026-12-15T13:00:00Z",
+   "arrivalTimeBaseTimetable": "2026-12-15T13:00:00Z",
+   "arrivalTimeEstimated": "2026-12-15T13:00:36Z",
+   "transportation": {
+    "id": "vrn:08004:s:H:j27",
+    "name": "Straßenbahn RNV 4",
+    "disassembledName": "4",
+    "number": "RNV 4",
+    "description": "Bad Dürkheim - LU Oggersheim - LU Hbf - Berliner Platz - MA Hbf - Wasserturm - Paradeplatz - Bonifatiuskirche - Hessische Str. - Waldfriedhof",
+    "product": {
+     "id": 3,
+     "class": 4,
+     "name": "Straßenbahn",
+     "iconId": 4
+    },
+    "operator": {
+     "code": "RNV",
+     "id": "05",
+     "name": "RNV Rhein-Neckar-Verkehr GmbH"
+    },
+    "destination": {
+     "id": "6002650",
+     "name": "Waldhof, Waldfriedhof",
+     "type": "stop"
+    },
+    "properties": {
+     "trainType": "ICE",
+     "isTTB": true,
+     "isSTT": true,
+     "isROP": true,
+     "tripCode": 290,
+     "lineDisplay": "LINE",
+     "globalId": "de:vrn:00024:s",
+     "OperatorURL": "www.rnv-online.de"
+    },
+    "origin": {
+     "id": "6005700",
+     "name": "Oggersheim, Comeniusstr.",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "AVMSTripID": "272850-00373-1"
+   }
+  }
+ ]
+}
