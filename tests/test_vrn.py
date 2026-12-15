@@ -1,16 +1,35 @@
 """Pure status logic against recorded live responses (Mannheim Paradeplatz, Tue 2026-12-15 10:46Z)."""
 
-from datetime import datetime, time
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from custom_components.vrn_monitor.vrn import (
     Trip,
+    arrival_active,
+    arrival_at,
+    find_arrival_by_trip_code,
     in_window,
     lines_and_platforms,
+    parse_departure,
+    run_day,
     stop_candidates,
+    trip_code,
     trip_status,
+)
+
+from .conftest import (
+    ARR_FIXTURE,
+    DEP_FIXTURE,
+    FIXTURE_NOW,
+    RIDE_CANCELLED,
+    RIDE_LATE,
+    RIDE_NO_RT,
+    RIDE_ON_TIME,
+    RIDE_SKIPS_EXIT,
+    RIDE_STOP_A,
+    RIDE_STOP_B,
 )
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -233,3 +252,162 @@ def test_lines_and_platforms(fixture):
     lines, platforms = lines_and_platforms(fixture(DM))
     assert lines == ["RNV 2", "RNV 3", "RNV 5", "RNV 7"]
     assert platforms == ["A", "B", "C", "D"]
+
+
+# --- with exit stop: departure DM at A + arrival DM at B (Tue 2026-12-15 13:39 local) --------
+
+EXIT_KEYS = ("exit_stop", "arrival_planned", "arrival_estimated", "departure_delay_min")
+
+
+def ride(r: dict, days=WEEKDAYS) -> Trip:
+    return Trip(
+        stop_id=RIDE_STOP_A["id"],
+        stop_name=RIDE_STOP_A["name"],
+        line=r["line"],
+        platform=r["platform"],
+        departure=parse_departure(r["departure"]),
+        days=days,
+        exit_stop_id=RIDE_STOP_B["id"],
+        exit_stop_name=RIDE_STOP_B["name"],
+        arrival=parse_departure(r["arrival"]),
+    )
+
+
+def ride_status(fixture, r: dict, now=None, **kw):
+    now = now or datetime.fromisoformat(FIXTURE_NOW)
+    kw.setdefault("dm", fixture(DEP_FIXTURE))
+    kw.setdefault("arrivals", fixture(ARR_FIXTURE))
+    return trip_status(ride(r), now, window_min=kw.pop("window_min", 45), active=True, **kw)
+
+
+def test_exit_late_arrival(fixture):
+    r = ride_status(fixture, RIDE_LATE)
+    assert r["status"] == "delayed"
+    assert r["delay_min"] == RIDE_LATE["arrival_delay_min"]
+    assert r["arrival_planned"] == "2026-12-15T13:52:00+01:00"
+    assert r["arrival_estimated"] == "2026-12-15T13:53:48+01:00"
+    assert r["exit_stop"] == RIDE_STOP_B["name"]
+    assert r["planned"] == "2026-12-15T13:45:00+01:00"  # planned/estimated stay the departure
+    assert r["departure_delay_min"] == 1
+
+
+def test_exit_on_time(fixture):
+    r = ride_status(fixture, RIDE_ON_TIME)
+    assert (r["status"], r["delay_min"]) == ("on_time", 0)
+
+
+def test_exit_no_realtime_even_with_departure_estimate(fixture):
+    r = ride_status(fixture, RIDE_NO_RT)
+    assert r["status"] == "no_realtime"
+    assert r["estimated"] is not None  # the departure has an estimate, the arrival not
+    assert r["delay_min"] is None
+
+
+def test_exit_cancelled(fixture):
+    assert ride_status(fixture, RIDE_CANCELLED)["status"] == "cancelled"
+
+
+def test_exit_stop_skipped_is_cancelled(fixture):
+    assert ride_status(fixture, RIDE_SKIPS_EXIT)["status"] == "cancelled"
+
+
+def test_exit_missing_before_seen_is_not_found(fixture):
+    r = ride_status(fixture, RIDE_LATE, arrivals={"stopEvents": []}, seen_at_exit=False)
+    assert r["status"] == "not_found"
+
+
+def test_exit_missing_after_seen_is_inactive(fixture):
+    # seen at the exit earlier, now gone before the planned arrival: arrived early
+    r = ride_status(fixture, RIDE_LATE, arrivals={"stopEvents": []}, seen_at_exit=True)
+    assert r["status"] == "inactive"
+
+
+def test_exit_missing_after_planned_arrival_is_inactive(fixture):
+    r = ride_status(
+        fixture,
+        RIDE_LATE,
+        now=at(15, 13, 53),
+        dm=None,
+        arrivals={"stopEvents": []},
+        last_arrival_estimated=at(15, 13, 55),
+    )
+    assert r["status"] == "inactive"
+
+
+def test_boarding_error_before_departure_is_api_error(fixture):
+    r = ride_status(fixture, RIDE_LATE, dm=None, error="boom")
+    assert (r["status"], r["error"]) == ("api_error", "boom")
+
+
+def test_boarding_error_after_departure_ignored(fixture):
+    r = ride_status(fixture, RIDE_LATE, now=at(15, 13, 47), dm=None, error="boom", last_estimated=None)
+    assert (r["status"], r["delay_min"]) == ("delayed", RIDE_LATE["arrival_delay_min"])
+
+
+def test_arrival_error_is_api_error(fixture):
+    r = ride_status(fixture, RIDE_LATE, arrivals=None, arrival_error="boom")
+    assert (r["status"], r["error"]) == ("api_error", "boom")
+
+
+@pytest.mark.parametrize(
+    ("now", "last_estimated", "last_arrival_estimated", "expected"),
+    [
+        (at(15, 12, 59), None, None, False),  # window starts 45 min before the departure
+        (at(15, 13, 0), None, None, True),
+        (at(15, 13, 52), None, None, True),  # until the planned arrival
+        (at(15, 13, 52, 1), None, None, False),
+        (at(15, 13, 57), None, at(15, 13, 54), True),  # up to 3 min after the arrival estimate
+        (at(15, 13, 57, 1), None, at(15, 13, 54), False),
+        (at(15, 14, 22), None, at(15, 14, 40), True),  # capped at planned arrival + 30 min
+        (at(15, 14, 22, 1), None, at(15, 14, 40), False),
+        (at(15, 13, 55), at(15, 13, 50), None, True),  # left 5 min late: arrival expected 13:57
+        (at(15, 13, 53), at(14, 13, 50), at(14, 13, 58), False),  # estimates from yesterday's run
+    ],
+)
+def test_arrival_window_extends_while_late(now, last_estimated, last_arrival_estimated, expected):
+    active = arrival_active(
+        ride(RIDE_LATE),
+        now,
+        45,
+        last_estimated=last_estimated,
+        last_arrival_estimated=last_arrival_estimated,
+    )
+    assert active is expected
+
+
+def test_arrival_after_midnight():
+    t = Trip(
+        stop_id=RIDE_STOP_A["id"],
+        stop_name=RIDE_STOP_A["name"],
+        line="RNV 5",
+        platform="B",
+        departure=time(23, 50),
+        days=("tue",),
+        exit_stop_id=RIDE_STOP_B["id"],
+        exit_stop_name=RIDE_STOP_B["name"],
+        arrival=time(0, 10),
+    )
+    assert arrival_at(t, date(2026, 12, 15)) == at(16, 0, 10)
+    assert run_day(t, at(16, 0, 5), 45) == date(2026, 12, 15)  # Wed 00:05 belongs to Tue's run
+    assert arrival_active(t, at(16, 0, 5), 45) is True
+    assert arrival_active(t, at(16, 0, 11), 45) is False
+
+
+def test_trip_code_match(fixture):
+    arr = fixture(ARR_FIXTURE)
+    departure = at(15, 13, 45)
+    event = find_arrival_by_trip_code(arr, line="RNV 3", code=RIDE_LATE["trip_code"], after=departure)
+    assert event is not None
+    assert trip_code(event) == RIDE_LATE["trip_code"]
+    assert event["arrivalTimePlanned"] == "2026-12-15T12:52:00Z"
+    arrival = at(15, 13, 52)
+    assert find_arrival_by_trip_code(arr, line="RNV 3", code=RIDE_LATE["trip_code"], after=arrival) is None
+
+
+def test_no_exit_unchanged(fixture):
+    t = trip("RNV 3", "C", 11, 46)
+    plain = status(fixture, t)
+    with_arrivals = status(fixture, t, arrivals=fixture(ARR_FIXTURE), seen_at_exit=True)
+    assert with_arrivals == plain
+    assert plain["status"] == "on_time"
+    assert all(plain[k] is None for k in EXIT_KEYS)
