@@ -2,8 +2,9 @@ blueprint:
   name: VRN Fahrtmonitor – Push bei Verspätung oder Ausfall
   description: >
     Schickt eine Push-Nachricht an die Mobile App, wenn eine überwachte Fahrt ausfällt
-    oder sich um mindestens die Schwelle verspätet. Pro Fahrt einmal beim Eintritt in den
-    Zustand und erneut beim Wechsel von „Verspätet“ zu „Fällt aus“.
+    oder sich um mindestens die Schwelle verspätet (bei Fahrten mit Ausstieg: die Ankunft dort).
+    Pro Fahrt einmal beim Eintritt in den Zustand und erneut beim Wechsel von „Verspätet“ zu
+    „Fällt aus“.
   domain: automation
   source_url: https://github.com/scoop/ha-vrn-monitor/blob/main/blueprints/automation/vrn_monitor/delay_notification.yaml
   input:
@@ -69,6 +70,8 @@ actions:
       {% set a = trigger.to_state.attributes %}
       {% if trigger.to_state.state == 'cancelled' %}
         Fällt aus!
+      {% elif a.exit_stop %}
+        Ankunft {{ a.exit_stop }} ca. {{ (a.arrival_estimated | as_datetime).strftime('%H:%M') }} (+{{ a.delay_min }} min)
       {% else %}
         +{{ a.delay_min }} min, Abfahrt ca. {{ (a.estimated | as_datetime).strftime('%H:%M') }}
       {% endif %}

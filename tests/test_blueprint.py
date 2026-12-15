@@ -77,3 +77,26 @@ async def test_message_renders(hass: HomeAssistant, automation_config):
     message = Template(action["message"], hass).async_render(variables)
     assert title == "RNV 5 07:42 ab Mannheim, Paradeplatz"
     assert message == "+6 min, Abfahrt ca. 07:48"
+
+
+async def test_message_with_exit(hass: HomeAssistant, automation_config):
+    action = automation_config["actions"][0]
+    state = State(
+        "sensor.ride_status",
+        "delayed",
+        {
+            "delay_min": 4,
+            "line": "RNV 3",
+            "stop": "Mannheim, Paradeplatz",
+            "planned": "2026-12-15T10:45:00+01:00",
+            "estimated": None,  # boarding stop no longer watched after the departure
+            "exit_stop": "Mannheim, Hbf",
+            "arrival_planned": "2026-12-15T10:55:00+01:00",
+            "arrival_estimated": "2026-12-15T10:59:00+01:00",
+        },
+    )
+    variables = {"trigger": {"to_state": state}}
+    title = Template(action["title"], hass).async_render(variables)
+    message = Template(action["message"], hass).async_render(variables)
+    assert title == "RNV 3 10:45 ab Mannheim, Paradeplatz"
+    assert message == "Ankunft Mannheim, Hbf ca. 10:59 (+4 min)"

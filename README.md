@@ -2,7 +2,8 @@
 
 Home-Assistant-Integration, die einzelne geplante Abfahrten im Verkehrsverbund Rhein-Neckar (VRN)
 auf **Verspätung** und **Ausfall** prüft: ein Status-Sensor pro Fahrt, dazu ein Blueprint für
-Push-Nachrichten.
+Push-Nachrichten. Mit optionalem Ausstieg verfolgt der Sensor die Fahrt bis zur Ankunft dort und
+meldet, wann sie ankommt.
 
 Datenquelle ist der offene EFA-Dienst des VRN (rapidJSON, ohne Konto). Inoffiziell, keine
 Verbindung zum VRN.
@@ -33,9 +34,14 @@ Verbindung zum VRN.
    planmäßige Abfahrtszeit, Wochentage, optional ein Name.
 3. Die Fahrt wird für ihren nächsten Termin im Fahrplan gesucht. Wird sie nicht gefunden, gibt es
    eine Fehlermeldung; mit *Auch speichern* lässt sich das überspringen.
+4. Optional den Ausstieg suchen (bei mehreren Treffern auswählen). Die Integration sucht dieselbe
+   Fahrt (Linie und `tripCode`) in den Ankünften dort und merkt sich die planmäßige Ankunft. Hält die
+   Fahrt dort nach der Abfahrt nicht, gibt es eine Fehlermeldung. Für eine mit *Auch speichern*
+   angelegte Fahrt, die nicht im Fahrplan steht, geht kein Ausstieg. Leer lassen = nur die Abfahrt.
 
 Jede Fahrt wird ein eigenes Gerät mit einem Sensor `…_status`. Fahrten lassen sich nachträglich
-ändern (Linie, Steig, Zeit, Tage); für eine andere Haltestelle löschen und neu anlegen.
+ändern (Linie, Steig, Zeit, Tage, Ausstieg; Ausstieg leeren entfernt ihn); für eine andere
+Einstiegs-Haltestelle löschen und neu anlegen.
 
 ## Status
 
@@ -50,9 +56,18 @@ Jede Fahrt wird ein eigenes Gerät mit einem Sensor `…_status`. Fahrten lassen
 | `inactive` | Inaktiv | Außerhalb des Prüffensters, kein Prüftag, Ferien-Schalter aus oder Bus abgefahren |
 
 Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `destination`,
-`checked_at`, `error`, `hints` (Hinweistexte der Fahrt, z. B. Umleitung).
+`checked_at`, `error`, `hints` (Hinweistexte der Fahrt, z. B. Umleitung), dazu `exit_stop`,
+`arrival_planned`, `arrival_estimated`, `departure_delay_min` (ohne Ausstieg leer).
 
 `delay_min` = (Prognose − Plan) in ganzen Minuten, abgeschnitten (90 s → 1).
+
+**Mit Ausstieg** gilt der Status für die Ankunft dort: `delay_min` ist die Verspätung bei der Ankunft,
+`on_time`/`delayed` brauchen eine Ankunftsprognose (sonst `no_realtime`, auch wenn die Abfahrt eine
+Prognose hat). `planned`/`estimated` bleiben die Abfahrtszeiten, `departure_delay_min` die
+Abfahrtsverspätung. `cancelled`, wenn die Fahrt ausfällt oder den Ausstieg auslässt. `not_found`,
+wenn die Fahrt vor der Abfahrt am Einstieg fehlt oder am Ausstieg (noch) nicht auftaucht.
+Verschwindet sie am Ausstieg, nachdem sie dort gelistet war, oder ist die planmäßige Ankunft vorbei,
+ist sie angekommen: `inactive`.
 
 ## Abfragen
 
@@ -60,7 +75,14 @@ Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `des
 - Das Fenster endet zur planmäßigen Abfahrt. Ist der Bus bei der letzten Abfrage verspätet, wird weiter
   geprüft bis 3 min nach der Prognose, höchstens 30 min nach Plan. Ist die Fahrt dann nicht mehr in
   der Abfahrtsliste, ist der Bus weg und der Sensor wird `inactive`.
-- Pro Haltestelle eine Abfrage, egal wie viele Fahrten dort beobachtet werden.
+- **Mit Ausstieg**: Abfahrten am Einstieg bis zur Abfahrt (wie oben), Ankünfte am Ausstieg vom
+  Fensterbeginn bis zur planmäßigen Ankunft. Ist die Fahrt verspätet, länger: bis 3 min nach der
+  letzten Ankunftsprognose bzw. nach der um die Abfahrtsverspätung verschobenen Ankunft, höchstens
+  30 min nach Plan. Liegt die Ankunft noch mehr als 10 min voraus, wird die Ankunftsliste ab 10 min
+  vor der planmäßigen Ankunft abgefragt (an großen Haltestellen reichen 40 Einträge ab jetzt nur
+  rund 20 min weit).
+- Pro Haltestelle und Art (Abfahrten/Ankünfte) eine Abfrage, egal wie viele Fahrten dort beobachtet
+  werden.
 - Der VRN erlaubt 2.500 Anfragen pro Stunde; selbst zehn Haltestellen gleichzeitig liegen bei 240/h.
 
 ## Push-Blueprint
@@ -70,7 +92,8 @@ Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `des
 Eingaben: Fahrten (Status-Sensoren), Schwelle in Minuten (Standard 5), Mobile-App-Gerät.
 Gepusht wird beim Eintritt in *Verspätet ≥ Schwelle* oder *Fällt aus* und beim Wechsel von
 *Verspätet* zu *Fällt aus*. Steigt eine bereits gemeldete Verspätung weiter, kommt keine neue
-Nachricht. Nach einem Neuladen der Integration (Konfigurationsänderung) oder einem HA-Neustart, wenn der
+Nachricht. Text ohne Ausstieg: „+6 min, Abfahrt ca. 07:48“; mit Ausstieg: „Ankunft Mannheim, Hbf
+ca. 10:59 (+4 min)“. Nach einem Neuladen der Integration (Konfigurationsänderung) oder einem HA-Neustart, wenn der
 Sensor vorher `unavailable` war, wird nicht erneut gepusht.
 
 ## Beobachtungen zur VRN-API
@@ -88,6 +111,13 @@ Ermittelt mit Live-Abfragen (`XML_DM_REQUEST`, `useRealtime=1`, `mode=direct`):
   Prognose; teils zusätzlich `location.properties.realtimeStatus` mit `…CANCELLED`. Ausfälle
   können schon Stunden vorher erscheinen.
 - **Unbekannte Haltestelle**: HTTP 200 ohne `stopEvents`.
+- **Ankünfte**: Mit `itdDateTimeDepArr=arr` liefert derselbe Request Ankünfte
+  (`arrivalTimePlanned`, `arrivalTimeEstimated`, `realtimeStatus`), auch von Fahrten, die dort enden.
+  Auch mit Startzeit in der Zukunft (`itdDate`/`itdTime`) kommen Prognosen mit.
+- **Dieselbe Fahrt** an allen Haltestellen erkennt man an Linie und
+  `transportation.properties.tripCode`.
+- **Verbindungsauskunft** (`XML_TRIP_REQUEST2`) taugt nicht für den Status: ohne Echtzeit setzt sie
+  die Prognose gleich dem Plan, ohne Kennzeichen.
 - **Stopfinder** (`XML_STOPFINDER_REQUEST`, `type_sf=any`) liefert Haltestellen (`type: stop`),
   aber auch POIs und Adressen; die Suche nach einer Einrichtung kann ausschließlich POIs ergeben.
   Die Integration berücksichtigt nur Haltestellen.
