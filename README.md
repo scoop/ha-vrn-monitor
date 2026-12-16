@@ -58,7 +58,8 @@ Einstiegs-Haltestelle löschen und neu anlegen.
 
 Attribute: `delay_min`, `planned`, `estimated`, `line`, `stop`, `platform`, `destination`,
 `checked_at`, `error`, `hints` (Hinweistexte der Fahrt, z. B. Umleitung), dazu `exit_stop`,
-`arrival_planned`, `arrival_estimated`, `departure_delay_min` (ohne Ausstieg leer).
+`arrival_planned`, `arrival_estimated`, `departure_delay_min` (ohne Ausstieg leer), und die
+Fahrzeugposition (unten).
 
 `delay_min` = (Prognose − Plan) in ganzen Minuten, abgeschnitten (90 s → 1).
 
@@ -69,6 +70,30 @@ Abfahrtsverspätung. `cancelled`, wenn die Fahrt ausfällt oder den Ausstieg aus
 wenn die Fahrt vor der Abfahrt am Einstieg fehlt oder am Ausstieg (noch) nicht auftaucht.
 Verschwindet sie am Ausstieg, nachdem sie dort gelistet war, oder ist die planmäßige Ankunft vorbei,
 ist sie angekommen: `inactive`.
+
+### Fahrzeugposition
+
+Solange die Fahrt Echtzeit meldet (`on_time`/`delayed`), steht im Sensor, wo das Fahrzeug ist:
+
+| Attribut | Bedeutung |
+|---|---|
+| `last_stop`, `last_stop_time` | Zuletzt erreichte Haltestelle und Abfahrt dort (Ist bzw. Prognose) |
+| `next_stop`, `next_stop_time` | Nächste Haltestelle und erwartete Ankunft |
+| `latitude`, `longitude` | Geschätzte Position: zwischen den beiden Haltestellen nach Zeit interpoliert |
+
+Das gilt auch vor dem Einstieg (der Bus auf dem Weg zur Haltestelle). Der VRN liefert keine
+GPS-Positionen; die Position ist eine Schätzung aus den Echtzeit-Zeiten der Haltestellen, auf der
+Luftlinie zwischen ihnen. Mit `latitude`/`longitude` zeigt eine Kartenkarte den Sensor an:
+
+```yaml
+type: map
+entities:
+  - sensor.rnv_7_07_29_status
+hours_to_show: 1
+```
+
+Ohne Echtzeit (`no_realtime`, `cancelled` …) oder wenn die Abfrage fehlschlägt, sind die Attribute
+leer; der Status bleibt davon unberührt.
 
 ## Abfragen
 
@@ -85,8 +110,9 @@ ist sie angekommen: `inactive`.
 - Pro Haltestelle und Art (Abfahrten/Ankünfte) eine Abfrage, egal wie viele Fahrten dort beobachtet
   werden. Ausnahme: Liegen die Ankünfte mehrerer Fahrten am selben Ausstieg mehr als 10 min
   auseinander, bekommt jede Gruppe eine eigene Ankunftsabfrage.
+- Fahrzeugposition: zusätzlich eine Abfrage pro Fahrt mit Echtzeit (`XML_TRIPSTOPTIMES_REQUEST`).
 - Der VRN erlaubt 2.500 Anfragen pro Stunde; selbst zehn Haltestellen gleichzeitig liegen bei 240/h
-  (150 s) bzw. 600/h (60 s).
+  (150 s) bzw. 600/h (60 s), plus je Fahrt mit Echtzeit 24/h bzw. 60/h.
 
 ## Push-Blueprint
 
@@ -123,6 +149,11 @@ Ermittelt mit Live-Abfragen (`XML_DM_REQUEST`, `useRealtime=1`, `mode=direct`):
   (beobachtet: +3 bei der Abfahrt, +5 bei der Ankunft).
 - **Dieselbe Fahrt** an allen Haltestellen erkennt man an Linie und
   `transportation.properties.tripCode`.
+- **Fahrtverlauf** (`XML_TRIPSTOPTIMES_REQUEST` mit `line` = `transportation.id`, `tripCode`,
+  `stopID`, `date`/`time` der Abfahrt dort, `coordOutputFormat=WGS84[dd.ddddd]`): alle Halte der
+  Fahrt mit Koordinaten (`[lat, lon]`) und Echtzeit-Zeiten. Bereits passierte Halte haben
+  sekundengenaue Zeiten, kommende auf die Minute gerundete Prognosen. Unbekannte Fahrt: `leg` ohne
+  `stopSequence`. Der Abfahrtsmonitor liefert die Haltfolge mit `includeCompleteStopSeq` nicht.
 - **Verbindungsauskunft** (`XML_TRIP_REQUEST2`) taugt nicht für den Status: ohne Echtzeit setzt sie
   die Prognose gleich dem Plan, ohne Kennzeichen.
 - **Stopfinder** (`XML_STOPFINDER_REQUEST`, `type_sf=any`) liefert Haltestellen (`type: stop`),

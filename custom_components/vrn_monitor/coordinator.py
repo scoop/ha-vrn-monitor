@@ -35,6 +35,8 @@ from .const import (
     SUBENTRY_TRIP,
 )
 from .vrn import (
+    DELAYED,
+    ON_TIME,
     Trip,
     arrival_at,
     departure_active,
@@ -44,8 +46,10 @@ from .vrn import (
     parse_departure,
     planned_at,
     run_day,
+    transport_id,
     trip_code,
     trip_status,
+    vehicle_position,
 )
 
 type VrnConfigEntry = ConfigEntry[VrnCoordinator]
@@ -59,6 +63,7 @@ class VrnData:
     errors: dict[str, str] = field(default_factory=dict)  # stop_id -> error message
     arrivals: dict[str, dict] = field(default_factory=dict)  # exit stop_id -> arrival monitor response
     arrival_errors: dict[str, str] = field(default_factory=dict)  # exit stop_id -> error message
+    positions: dict[str, dict] = field(default_factory=dict)  # subentry_id -> vehicle position
 
 
 def trip_from_subentry(data: dict) -> Trip:
@@ -139,7 +144,47 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
                 data.arrivals[stop_id] = res
         for sub_id in self.trips:
             self._remember(sub_id, data)
+        await self._locate(data)
         return data
+
+    async def _locate(self, data: VrnData) -> None:
+        """Vehicle position of every trip whose run reports realtime: one stop-list request per run.
+
+        Informational only: a failed request leaves the position empty and the status untouched.
+        """
+        runs = {sub_id: run for sub_id in self.trips if (run := self._run(sub_id, data)) is not None}
+        legs = await asyncio.gather(
+            *(self.client.trip_stop_times(*run) for run in runs.values()), return_exceptions=True
+        )
+        for sub_id, leg in zip(runs, legs, strict=True):
+            if isinstance(leg, VrnApiError):
+                LOGGER.debug("No vehicle position for %s: %s", self.trips[sub_id].line, leg)
+            elif isinstance(leg, BaseException):
+                raise leg
+            elif (position := vehicle_position(leg, data.now)) is not None:
+                data.positions[sub_id] = position
+
+    def _run(self, sub_id: str, data: VrnData) -> tuple[str, str, str, datetime] | None:
+        """(line id, tripCode, boarding stop, planned departure) of the trip's run, if it reports realtime.
+
+        Taken from the boarding stop's event, or after departure from the exit stop's (same run).
+        """
+        status = self._status(sub_id, data)
+        if status["status"] not in (ON_TIME, DELAYED):
+            return None
+        trip = self.trips[sub_id]
+        planned = datetime.fromisoformat(status["planned"])
+        event = None
+        if (dm := data.departures.get(trip.stop_id)) is not None:
+            event = find_event(dm, line=trip.line, platform=trip.platform, planned=planned)
+        arrivals = data.arrivals.get(trip.exit_stop_id or "")
+        if event is None and arrivals is not None and status["arrival_planned"]:
+            planned_arrival = datetime.fromisoformat(status["arrival_planned"])
+            code = self._run_code(sub_id, planned)
+            event = find_arrival(arrivals, line=trip.line, planned=planned_arrival, code=code)
+        if event is None or (line_id := transport_id(event)) is None or (code := trip_code(event)) is None:
+            return None
+        return line_id, code, trip.stop_id, planned
 
     def _run_day(self, sub_id: str, now: datetime) -> date | None:
         return run_day(
@@ -198,7 +243,7 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
             seen_at_exit = self.seen_at_exit.get(subentry_id) == arrival_at(trip, day)
             run_code = self._run_code(subentry_id, planned_at(trip, day))
         exit_stop = trip.exit_stop_id or ""
-        return trip_status(
+        status = trip_status(
             trip,
             data.now,
             window_min=self.window_min,
@@ -212,6 +257,7 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
             seen_at_exit=seen_at_exit,
             run_code=run_code,
         )
+        return status | data.positions.get(subentry_id, {})
 
 
 def _arrival_starts(planned_arrivals: list[datetime], now: datetime) -> list[datetime | None]:

@@ -191,6 +191,24 @@
           },
           "departure_delay_min": {
             "name": "Departure delay (min)"
+          },
+          "last_stop": {
+            "name": "Last stop"
+          },
+          "last_stop_time": {
+            "name": "Last stop at"
+          },
+          "next_stop": {
+            "name": "Next stop"
+          },
+          "next_stop_time": {
+            "name": "Next stop at"
+          },
+          "latitude": {
+            "name": "Latitude (estimated)"
+          },
+          "longitude": {
+            "name": "Longitude (estimated)"
           }
         }
       }

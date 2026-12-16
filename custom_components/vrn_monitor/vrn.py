@@ -31,6 +31,7 @@ MAX_RIDE = timedelta(hours=3)
 
 # hints[].type without meaning for the trip status
 IGNORED_HINT_TYPES = {"VehicleType"}
+POSITION_KEYS = ("last_stop", "last_stop_time", "next_stop", "next_stop_time", "latitude", "longitude")
 
 
 @dataclass(frozen=True)
@@ -190,6 +191,11 @@ def _line_of(event: dict) -> str:
     return str((event.get("transportation") or {}).get("number"))
 
 
+def transport_id(event: dict) -> str | None:
+    """Line id of the run (e.g. 'vrn:08007:s:R:j27'), needed with the tripCode for its stop list."""
+    return (event.get("transportation") or {}).get("id") or None
+
+
 def trip_code(event: dict) -> str | None:
     """Identifies the same run at every stop of its route (together with the line)."""
     code = ((event.get("transportation") or {}).get("properties") or {}).get("tripCode")
@@ -279,6 +285,7 @@ def _result(status: str, **fields) -> dict:
         "arrival_planned",
         "arrival_estimated",
         "departure_delay_min",
+        *POSITION_KEYS,
     )
     base: dict = dict.fromkeys(keys)
     base.update(error=None, hints=[])
@@ -440,6 +447,46 @@ def _exit_status(
 
 
 # --- config flow helpers ---------------------------------------------------------------------
+
+
+def vehicle_position(leg: dict, now: datetime) -> dict | None:
+    """Where the vehicle is, from its run's stop list: last stop reached, next stop, and a position
+    interpolated between their coordinates by time (an estimate, not GPS). None without realtime."""
+    if "MONITORED" not in (leg.get("realtimeStatus") or []):
+        return None
+    stops = []  # (name, reached at, leaves at, (lat, lon))
+    for stop in leg.get("stopSequence") or []:
+        arr = _parse_utc(stop.get("arrivalTimeEstimated") or stop.get("arrivalTimePlanned"))
+        dep = _parse_utc(stop.get("departureTimeEstimated") or stop.get("departureTimePlanned"))
+        coord = stop.get("coord")
+        if (arr or dep) is None or not isinstance(coord, list) or len(coord) != 2:
+            continue
+        stops.append((stop.get("name"), arr or dep, dep or arr, (float(coord[0]), float(coord[1]))))
+    if not stops:
+        return None
+    reached = [i for i, s in enumerate(stops) if s[1] <= now]
+    if not reached:
+        nxt = stops[0]
+        return _position(None, nxt, nxt[3])
+    last = stops[reached[-1]]
+    if reached[-1] + 1 == len(stops):
+        return _position(last, None, last[3])
+    nxt = stops[reached[-1] + 1]
+    leg_s = (nxt[1] - last[2]).total_seconds()
+    share = min(max((now - last[2]).total_seconds() / leg_s, 0.0), 1.0) if leg_s > 0 else 1.0
+    (lat0, lon0), (lat1, lon1) = last[3], nxt[3]
+    return _position(last, nxt, (lat0 + (lat1 - lat0) * share, lon0 + (lon1 - lon0) * share))
+
+
+def _position(last: tuple | None, nxt: tuple | None, coord: tuple[float, float]) -> dict:
+    return {
+        "last_stop": last[0] if last else None,
+        "last_stop_time": _local_iso(last[2]) if last else None,
+        "next_stop": nxt[0] if nxt else None,
+        "next_stop_time": _local_iso(nxt[1]) if nxt else None,
+        "latitude": round(coord[0], 6),
+        "longitude": round(coord[1], 6),
+    }
 
 
 def stop_candidates(stopfinder: dict) -> list[dict]:

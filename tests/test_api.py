@@ -15,6 +15,7 @@ from .conftest import ARR_FIXTURE, RIDE_STOP_B
 BASE = "https://trias.vrn.de/vrn"
 DM_URL = f"{BASE}/XML_DM_REQUEST"
 SF_URL = f"{BASE}/XML_STOPFINDER_REQUEST"
+TST_URL = f"{BASE}/XML_TRIPSTOPTIMES_REQUEST"
 
 
 @pytest.fixture
@@ -104,3 +105,29 @@ async def test_arrivals_without_stop_events_raises(client, aioclient_mock, fixtu
     aioclient_mock.get(DM_URL, json=fixture("dm_invalid_stop.json"))
     with pytest.raises(VrnApiError, match="stopEvents"):
         await client.arrivals("de:08222:9999999")
+
+
+async def test_trip_stop_times_params(client, aioclient_mock, fixture):
+    aioclient_mock.get(TST_URL, json=fixture("tst_mannheim_rnv7_20261216T0628Z.json"))
+    planned = datetime(2026, 12, 16, 6, 29, tzinfo=ZoneInfo("UTC"))  # 07:29 Berlin
+    leg = await client.trip_stop_times("vrn:08007:s:R:j27", "169", "de:08222:2451", planned)
+    assert leg["stopSequence"][0]["name"] == "Vogelstang"
+    assert query(aioclient_mock) == {
+        "outputFormat": "rapidJSON",
+        "line": "vrn:08007:s:R:j27",
+        "tripCode": "169",
+        "stopID": "de:08222:2451",
+        "date": "20261216",
+        "time": "0729",
+        "tStOTType": "ALL",
+        "useRealtime": "1",
+        "coordOutputFormat": "WGS84[dd.ddddd]",
+    }
+
+
+async def test_trip_stop_times_unknown_run_raises(client, aioclient_mock):
+    # live: unknown tripCode -> leg with transportation only
+    aioclient_mock.get(TST_URL, json={"version": "11.0.6.72", "leg": {"transportation": {}, "infos": []}})
+    planned = datetime(2026, 12, 16, 6, 29, tzinfo=ZoneInfo("UTC"))
+    with pytest.raises(VrnApiError, match="stop sequence"):
+        await client.trip_stop_times("vrn:08007:s:R:j27", "99999", "de:08222:2451", planned)

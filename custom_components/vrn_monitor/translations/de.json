@@ -191,6 +191,24 @@
           },
           "departure_delay_min": {
             "name": "Abfahrtsverspätung (min)"
+          },
+          "last_stop": {
+            "name": "Letzte Haltestelle"
+          },
+          "last_stop_time": {
+            "name": "Letzte Haltestelle um"
+          },
+          "next_stop": {
+            "name": "Nächste Haltestelle"
+          },
+          "next_stop_time": {
+            "name": "Nächste Haltestelle um"
+          },
+          "latitude": {
+            "name": "Breitengrad (geschätzt)"
+          },
+          "longitude": {
+            "name": "Längengrad (geschätzt)"
           }
         }
       }

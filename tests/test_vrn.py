@@ -17,6 +17,7 @@ from custom_components.vrn_monitor.vrn import (
     stop_candidates,
     trip_code,
     trip_status,
+    vehicle_position,
 )
 
 from .conftest import (
@@ -437,3 +438,51 @@ def test_exit_match_uses_remembered_trip_code_after_departure(fixture):
         run_code=RIDE_LATE["trip_code"],
     )
     assert (r["status"], r["delay_min"]) == ("delayed", RIDE_LATE["arrival_delay_min"])
+
+
+# --- vehicle position --------------------------------------------------------------------------
+# Stop list of RNV 7 (tripCode 169) recorded Wed 2026-12-16 07:28 Berlin, realtime MONITORED:
+# Marktplatz dep 07:27:00, Paradeplatz arr 07:28:12 / dep 07:29:00, Schloss arr 07:30:06
+TST = "tst_mannheim_rnv7_20261216T0628Z.json"
+MARKTPLATZ = (49.489266, 8.467511)
+PARADEPLATZ = (49.487106, 8.465535)
+
+
+def berlin(hh: int, mm: int, ss: int = 0) -> datetime:
+    return datetime(2026, 12, 16, hh, mm, ss, tzinfo=BERLIN)
+
+
+def test_position_between_stops_is_interpolated(fixture):
+    pos = vehicle_position(fixture(TST)["leg"], berlin(7, 27, 36))  # halfway Marktplatz -> Paradeplatz
+    assert pos["last_stop"] == "Mannheim, Marktplatz"
+    assert pos["last_stop_time"] == "2026-12-16T07:27:00+01:00"
+    assert pos["next_stop"] == "Mannheim, Paradeplatz"
+    assert pos["next_stop_time"] == "2026-12-16T07:28:12+01:00"
+    mid = [(a + b) / 2 for a, b in zip(MARKTPLATZ, PARADEPLATZ, strict=True)]
+    assert (pos["latitude"], pos["longitude"]) == pytest.approx(mid, abs=1e-6)
+
+
+def test_position_while_at_stop(fixture):
+    pos = vehicle_position(fixture(TST)["leg"], berlin(7, 28, 30))  # arrived 07:28:12, leaves 07:29
+    assert (pos["last_stop"], pos["last_stop_time"]) == ("Mannheim, Paradeplatz", "2026-12-16T07:29:00+01:00")
+    assert pos["next_stop"] == "Mannheim, Schloss"
+    assert (pos["latitude"], pos["longitude"]) == PARADEPLATZ
+
+
+def test_position_before_first_stop(fixture):
+    pos = vehicle_position(fixture(TST)["leg"], berlin(6, 50))
+    assert pos["last_stop"] is None and pos["last_stop_time"] is None
+    assert (pos["next_stop"], pos["next_stop_time"]) == ("Vogelstang", "2026-12-16T07:03:00+01:00")
+    assert (pos["latitude"], pos["longitude"]) == (49.511785, 8.543742)
+
+
+def test_position_after_last_stop(fixture):
+    pos = vehicle_position(fixture(TST)["leg"], berlin(8, 0))
+    assert pos["last_stop"] == "Rheingönheim, Neubruch"
+    assert pos["next_stop"] is None and pos["next_stop_time"] is None
+    assert (pos["latitude"], pos["longitude"]) == (49.443664, 8.41937)
+
+
+def test_no_position_without_realtime(fixture):
+    leg = fixture(TST)["leg"] | {"realtimeStatus": []}  # timetable only: a guess, not a position
+    assert vehicle_position(leg, berlin(7, 27, 36)) is None

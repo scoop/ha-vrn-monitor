@@ -16,6 +16,7 @@ from .conftest import (
     ARR_FIXTURE,
     DEP_FIXTURE,
     RIDE_LATE,
+    RIDE_NO_RT,
     RIDE_ON_TIME,
     RIDE_STOP_A,
     RIDE_STOP_B,
@@ -23,6 +24,7 @@ from .conftest import (
 )
 
 DM_URL = "https://trias.vrn.de/vrn/XML_DM_REQUEST"
+TST_URL = "https://trias.vrn.de/vrn/XML_TRIPSTOPTIMES_REQUEST"
 DM = "dm_mannheim_paradeplatz_20261215T1046Z.json"
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri"]
 
@@ -64,6 +66,21 @@ async def next_poll(hass, freezer):
     freezer.tick(timedelta(seconds=150))
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=150))
     await hass.async_block_till_done(wait_background_tasks=True)
+
+
+@pytest.fixture(autouse=True)
+def no_stop_times(aioclient_mock):
+    """Vehicle position unavailable unless a test registers stop times (after clear_requests(): first
+    matching mock wins)."""
+    aioclient_mock.get(TST_URL, status=404)
+
+
+def dm_calls(aioclient_mock) -> int:
+    return sum(1 for call in aioclient_mock.mock_calls if str(call[1]).startswith(DM_URL))
+
+
+def tst_queries(aioclient_mock) -> list[dict]:
+    return [dict(call[1].query) for call in aioclient_mock.mock_calls if str(call[1]).startswith(TST_URL)]
 
 
 @pytest.fixture
@@ -110,7 +127,7 @@ async def test_window_opening_starts_polling(hass: HomeAssistant, aioclient_mock
 
     await next_poll(hass, freezer)  # 11:03:30, window opened at 11:03
     assert state_of(hass, entry, "RNV 7 11:48").state == "delayed"
-    assert aioclient_mock.call_count == 1
+    assert dm_calls(aioclient_mock) == 1
 
 
 async def test_delayed_trip_watched_past_planned_time(
@@ -124,7 +141,7 @@ async def test_delayed_trip_watched_past_planned_time(
     for expected_state, expected_calls in (("delayed", 2), ("delayed", 3), ("inactive", 3)):
         await next_poll(hass, freezer)  # 11:49:30, 11:52:00, 11:54:30 (estimate + 3 min = 11:53:30)
         assert state_of(hass, entry, "RNV 7 11:48").state == expected_state
-        assert aioclient_mock.call_count == expected_calls
+        assert dm_calls(aioclient_mock) == expected_calls
 
 
 async def test_one_request_per_stop(hass: HomeAssistant, aioclient_mock, fixture, at):
@@ -133,7 +150,7 @@ async def test_one_request_per_stop(hass: HomeAssistant, aioclient_mock, fixture
     entry = await setup(hass, trip("RNV 7", "A", "11:48"), trip("RNV 3", "C", "11:46"))
     assert state_of(hass, entry, "RNV 3 11:46").state == "on_time"
     assert state_of(hass, entry, "RNV 7 11:48").state == "delayed"
-    assert aioclient_mock.call_count == 1
+    assert dm_calls(aioclient_mock) == 1
 
 
 async def test_api_error_state(hass: HomeAssistant, aioclient_mock, at):
@@ -239,9 +256,9 @@ async def test_requests_deduplicated_per_stop_and_mode(
     await setup(hass, exit_trip(RIDE_LATE), exit_trip(RIDE_ON_TIME))
     assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 1
     assert len(requests(aioclient_mock, RIDE_STOP_B["id"], "arr")) == 1
-    assert aioclient_mock.call_count == 2
+    assert dm_calls(aioclient_mock) == 2
     await next_poll(hass, freezer)
-    assert aioclient_mock.call_count == 4
+    assert dm_calls(aioclient_mock) == 4
 
 
 async def test_no_departure_request_after_departure(
@@ -317,4 +334,63 @@ async def test_update_interval_option(
     freezer.tick(timedelta(seconds=60))
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=60))
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert aioclient_mock.call_count == polls_after_60s  # default stays 150 s
+    assert dm_calls(aioclient_mock) == polls_after_60s  # default stays 150 s
+
+
+# --- vehicle position --------------------------------------------------------------------------
+# Paradeplatz departures and the stop list of RNV 7 (tripCode 169), recorded Wed 2026-12-16 07:28
+POS_DM = "dm_dep_mannheim_paradeplatz_20261216T0628Z.json"
+POS_TST = "tst_mannheim_rnv7_20261216T0628Z.json"
+
+
+async def test_position_of_run_with_realtime(hass: HomeAssistant, aioclient_mock, fixture, freezer):
+    freezer.move_to("2026-12-16 07:27:36+01:00")  # halfway Marktplatz -> Paradeplatz
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(TST_URL, json=fixture(POS_TST))
+    aioclient_mock.get(DM_URL, json=fixture(POS_DM))
+    entry = await setup(hass, trip("RNV 7", "B", "07:29"))
+    st = state_of(hass, entry, "RNV 7 07:29")
+    assert st.state == "on_time"
+    assert (st.attributes["last_stop"], st.attributes["next_stop"]) == (
+        "Mannheim, Marktplatz",
+        "Mannheim, Paradeplatz",
+    )
+    assert st.attributes["next_stop_time"] == "2026-12-16T07:28:12+01:00"
+    assert st.attributes["latitude"] == pytest.approx(49.488186, abs=1e-6)
+    assert st.attributes["longitude"] == pytest.approx(8.466523, abs=1e-6)
+    (q,) = tst_queries(aioclient_mock)
+    assert (q["line"], q["tripCode"], q["stopID"], q["date"], q["time"]) == (
+        "vrn:08007:s:R:j27",
+        "169",
+        "de:08222:2451",
+        "20261216",
+        "0729",
+    )
+
+
+async def test_position_error_keeps_status(hass: HomeAssistant, aioclient_mock, fixture, freezer):
+    freezer.move_to("2026-12-16 07:27:36+01:00")
+    aioclient_mock.get(DM_URL, json=fixture(POS_DM))  # stop times: 404 (autouse)
+    entry = await setup(hass, trip("RNV 7", "B", "07:29"))
+    st = state_of(hass, entry, "RNV 7 07:29")
+    assert st.state == "on_time"
+    assert st.attributes["latitude"] is None and st.attributes["last_stop"] is None
+    assert len(tst_queries(aioclient_mock)) == 1
+
+
+async def test_no_position_request_without_realtime(hass: HomeAssistant, aioclient_mock, fixture, at):
+    at("13:39")
+    mock_ride(aioclient_mock, fixture)
+    entry = await setup(hass, exit_trip(RIDE_NO_RT))
+    assert state_of(hass, entry, "RNV 1 13:48 exit").state == "no_realtime"
+    assert tst_queries(aioclient_mock) == []
+
+
+async def test_position_after_departure_uses_exit_run(hass: HomeAssistant, aioclient_mock, fixture, at):
+    at("13:47")  # RNV 3 left 13:45, boarding stop no longer polled
+    mock_ride(aioclient_mock, fixture)
+    await setup(hass, exit_trip(RIDE_LATE))
+    assert requests(aioclient_mock, RIDE_STOP_A["id"], "dep") == []
+    (q,) = tst_queries(aioclient_mock)
+    assert (q["tripCode"], q["stopID"], q["time"]) == (RIDE_LATE["trip_code"], RIDE_STOP_A["id"], "1345")
+    assert q["line"].startswith("vrn:")

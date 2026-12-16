@@ -56,6 +56,26 @@ class VrnClient:
         """Arrival monitor from now (or from `at`) incl. realtime; includes runs ending here."""
         return await self._dm(stop_id, at=at, limit=limit, extra={"itdDateTimeDepArr": "arr"})
 
+    async def trip_stop_times(self, line_id: str, code: str, stop_id: str, planned: datetime) -> dict:
+        """Stop list of one run (line id + tripCode, leaving `stop_id` at `planned`) with realtime and
+        WGS84 coordinates; returns the leg."""
+        local = planned.astimezone(TZ)
+        params = {
+            "outputFormat": "rapidJSON",
+            "line": line_id,
+            "tripCode": code,
+            "stopID": stop_id,
+            "date": local.strftime("%Y%m%d"),
+            "time": local.strftime("%H%M"),
+            "tStOTType": "ALL",
+            "useRealtime": "1",
+            "coordOutputFormat": "WGS84[dd.ddddd]",
+        }
+        leg = (await self._get("XML_TRIPSTOPTIMES_REQUEST", params)).get("leg")
+        if not isinstance(leg, dict) or not leg.get("stopSequence"):
+            raise VrnApiError("Response without stop sequence (run unknown?)")
+        return leg
+
     async def _dm(self, stop_id: str, *, at: datetime | None, limit: int, extra: dict | None = None) -> dict:
         params = {
             "outputFormat": "rapidJSON",
