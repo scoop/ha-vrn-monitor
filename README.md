@@ -118,7 +118,10 @@ leer; der Status bleibt davon unberührt.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fscoop%2Fha-vrn-monitor%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvrn_monitor%2Fdelay_notification.yaml)
 
-Eingaben: Fahrten (Status-Sensoren), Schwelle in Minuten (Standard 5), Mobile-App-Gerät.
+Eingaben: Fahrten (Status-Sensoren), Schwelle in Minuten (Standard 5), Mobile-App-Gerät,
+Dringlichkeit für iOS (Standard *Zeitkritisch*: kommt auch während eines Fokus wie „Schlafen“ an,
+sofern zeitkritische Mitteilungen für die Home-Assistant-App erlaubt sind; *Kritisch* klingelt auch
+bei Stummschaltung; Android ignoriert die Einstellung).
 Gepusht wird beim Eintritt in *Verspätet ≥ Schwelle* oder *Fällt aus* und beim Wechsel von
 *Verspätet* zu *Fällt aus*. Steigt eine bereits gemeldete Verspätung weiter, kommt keine neue
 Nachricht. Text ohne Ausstieg: „+6 min, Abfahrt ca. 07:48“; mit Ausstieg: „Ankunft Mannheim, Hbf

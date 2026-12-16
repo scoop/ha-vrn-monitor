@@ -28,6 +28,30 @@ def automation_config() -> dict:
     return inputs.async_substitute()
 
 
+def test_push_breaks_through_focus_by_default(automation_config):
+    # iOS: time-sensitive notifications are delivered during a Focus (e.g. Sleep); Android ignores it
+    assert automation_config["actions"][0]["data"] == {"push": {"interruption-level": "time-sensitive"}}
+
+
+def test_interruption_level_input():
+    bp = Blueprint(load_yaml(BLUEPRINT), expected_domain="automation", schema=AUTOMATION_BLUEPRINT_SCHEMA)
+    inputs = BlueprintInputs(
+        bp,
+        {
+            "use_blueprint": {
+                "path": "vrn_monitor/delay_notification.yaml",
+                "input": {
+                    "trips": ["sensor.hinweg_status"],
+                    "notify_device": "abc123",
+                    "interruption_level": "active",
+                },
+            }
+        },
+    )
+    inputs.validate()
+    assert inputs.async_substitute()["actions"][0]["data"]["push"]["interruption-level"] == "active"
+
+
 def test_inputs_substituted(automation_config):
     assert automation_config["triggers"][0]["entity_id"] == ["sensor.hinweg_status"]
     assert automation_config["variables"]["threshold"] == 5  # default

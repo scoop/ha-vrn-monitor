@@ -34,6 +34,22 @@ blueprint:
         device:
           filter:
             - integration: mobile_app
+    interruption_level:
+      name: Dringlichkeit (iOS)
+      description: >
+        „Zeitkritisch“ kommt auch während eines Fokus (z. B. Schlafen) an, wenn zeitkritische
+        Mitteilungen für die App erlaubt sind. „Kritisch“ klingelt sogar bei Stummschaltung.
+        Android ignoriert die Einstellung.
+      default: time-sensitive
+      selector:
+        select:
+          options:
+            - label: Normal
+              value: active
+            - label: Zeitkritisch
+              value: time-sensitive
+            - label: Kritisch
+              value: critical
 
 mode: queued
 
@@ -75,3 +91,6 @@ actions:
       {% else %}
         +{{ a.delay_min }} min, Abfahrt ca. {{ (a.estimated | as_datetime).strftime('%H:%M') }}
       {% endif %}
+    data:
+      push:
+        interruption-level: !input interruption_level
