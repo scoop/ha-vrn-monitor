@@ -26,7 +26,8 @@ CONF_WINDOW = "window_before_min"
 CONF_ACTIVE_ENTITY = "active_entity"
 DEFAULT_WINDOW = 45
 
-UPDATE_INTERVAL = timedelta(seconds=150)
+CONF_INTERVAL = "update_interval_s"
+DEFAULT_INTERVAL = 150  # seconds between checks while a trip is watched
 # arrival monitor starts this long before the planned arrival while that is still ahead; a busy
 # exit stop's list from now would not reach a run arriving much later
 ARRIVAL_LEAD = timedelta(minutes=10)

@@ -23,6 +23,7 @@ Verbindung zum VRN.
 | Option | Bedeutung |
 |---|---|
 | Prüffenster | Minuten vor der planmäßigen Abfahrt, ab denen abgefragt wird (Standard 45) |
+| Abfrageintervall | Sekunden zwischen zwei Abfragen, solange eine Fahrt beobachtet wird (30–600, Standard 150) |
 | Nur prüfen, solange diese Entität an ist | Optionaler Ferien-Schalter (`input_boolean`, `binary_sensor`, `switch`, `schedule`). Ist er `off`, sind alle Fahrten inaktiv und die API wird nicht abgefragt. |
 
 **Fahrt hinzufügen** (am Eintrag):
@@ -71,7 +72,7 @@ ist sie angekommen: `inactive`.
 
 ## Abfragen
 
-- Nur innerhalb des Prüffensters, alle 150 s.
+- Nur innerhalb des Prüffensters, im Abfrageintervall (Standard alle 150 s).
 - Das Fenster endet zur planmäßigen Abfahrt. Ist der Bus bei der letzten Abfrage verspätet, wird weiter
   geprüft bis 3 min nach der Prognose, höchstens 30 min nach Plan. Ist die Fahrt dann nicht mehr in
   der Abfahrtsliste, ist der Bus weg und der Sensor wird `inactive`.
@@ -84,7 +85,8 @@ ist sie angekommen: `inactive`.
 - Pro Haltestelle und Art (Abfahrten/Ankünfte) eine Abfrage, egal wie viele Fahrten dort beobachtet
   werden. Ausnahme: Liegen die Ankünfte mehrerer Fahrten am selben Ausstieg mehr als 10 min
   auseinander, bekommt jede Gruppe eine eigene Ankunftsabfrage.
-- Der VRN erlaubt 2.500 Anfragen pro Stunde; selbst zehn Haltestellen gleichzeitig liegen bei 240/h.
+- Der VRN erlaubt 2.500 Anfragen pro Stunde; selbst zehn Haltestellen gleichzeitig liegen bei 240/h
+  (150 s) bzw. 600/h (60 s).
 
 ## Push-Blueprint
 

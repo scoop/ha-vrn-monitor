@@ -304,3 +304,17 @@ async def test_arrival_requests_cover_far_apart_trips(hass: HomeAssistant, aiocl
     starts = sorted(q.get("itdTime") for q in requests(aioclient_mock, RIDE_STOP_B["id"], "arr"))
     assert starts == ["1342", "1422"]
     assert len(requests(aioclient_mock, RIDE_STOP_A["id"], "dep")) == 1
+
+
+@pytest.mark.parametrize(("interval", "polls_after_60s"), [(60, 2), (None, 1)])
+async def test_update_interval_option(
+    hass: HomeAssistant, aioclient_mock, fixture, freezer, at, interval, polls_after_60s
+):
+    at("11:40")
+    aioclient_mock.get(DM_URL, json=fixture(DM))
+    options = {"update_interval_s": interval} if interval else {}
+    await setup(hass, trip("RNV 7", "A", "11:48"), **options)
+    freezer.tick(timedelta(seconds=60))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=60))
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert aioclient_mock.call_count == polls_after_60s  # default stays 150 s

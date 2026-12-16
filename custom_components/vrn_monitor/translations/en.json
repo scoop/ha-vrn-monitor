@@ -17,10 +17,12 @@
         "title": "Options",
         "data": {
           "window_before_min": "Check window (minutes before departure)",
+          "update_interval_s": "Check interval (seconds)",
           "active_entity": "Only check while this entity is on"
         },
         "data_description": {
           "window_before_min": "The API is only polled from this many minutes before the planned departure until the departure (while the bus is late, until shortly after its estimate).",
+          "update_interval_s": "How often the API is asked while a trip is watched. VRN allows 2,500 requests per hour; each check makes one request per stop (and per arrivals/departures).",
           "active_entity": "Holiday switch: e.g. an input_boolean or workday sensor. While it is off, all trips are inactive."
         }
       }

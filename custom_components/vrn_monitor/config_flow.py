@@ -42,6 +42,7 @@ from .const import (
     CONF_EXIT_STOP_ID,
     CONF_EXIT_STOP_NAME,
     CONF_FORCE,
+    CONF_INTERVAL,
     CONF_LINE,
     CONF_PLATFORM,
     CONF_QUERY,
@@ -49,6 +50,7 @@ from .const import (
     CONF_STOP_NAME,
     CONF_TITLE,
     CONF_WINDOW,
+    DEFAULT_INTERVAL,
     DEFAULT_WINDOW,
     DOMAIN,
     SUBENTRY_TRIP,
@@ -102,6 +104,11 @@ class VrnOptionsFlow(OptionsFlow):
             {
                 probatio.Required(CONF_WINDOW, default=DEFAULT_WINDOW): NumberSelector(
                     NumberSelectorConfig(min=5, max=180, step=5, mode=NumberSelectorMode.BOX)
+                ),
+                probatio.Required(CONF_INTERVAL, default=DEFAULT_INTERVAL): NumberSelector(
+                    NumberSelectorConfig(
+                        min=30, max=600, step=10, mode=NumberSelectorMode.BOX, unit_of_measurement="s"
+                    )
                 ),
                 probatio.Optional(CONF_ACTIVE_ENTITY): EntitySelector(
                     EntitySelectorConfig(domain=["input_boolean", "binary_sensor", "switch", "schedule"])

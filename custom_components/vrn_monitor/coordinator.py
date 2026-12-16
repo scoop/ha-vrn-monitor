@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -22,16 +22,17 @@ from .const import (
     CONF_DEPARTURE,
     CONF_EXIT_STOP_ID,
     CONF_EXIT_STOP_NAME,
+    CONF_INTERVAL,
     CONF_LINE,
     CONF_PLATFORM,
     CONF_STOP_ID,
     CONF_STOP_NAME,
     CONF_WINDOW,
+    DEFAULT_INTERVAL,
     DEFAULT_WINDOW,
     DOMAIN,
     LOGGER,
     SUBENTRY_TRIP,
-    UPDATE_INTERVAL,
 )
 from .vrn import (
     Trip,
@@ -78,7 +79,8 @@ class VrnCoordinator(DataUpdateCoordinator[VrnData]):
     config_entry: VrnConfigEntry
 
     def __init__(self, hass: HomeAssistant, entry: VrnConfigEntry, client: VrnClient) -> None:
-        super().__init__(hass, LOGGER, name=DOMAIN, config_entry=entry, update_interval=UPDATE_INTERVAL)
+        interval = timedelta(seconds=int(entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)))
+        super().__init__(hass, LOGGER, name=DOMAIN, config_entry=entry, update_interval=interval)
         self.client = client
         self.trips: dict[str, Trip] = {
             sub.subentry_id: trip_from_subentry(dict(sub.data))

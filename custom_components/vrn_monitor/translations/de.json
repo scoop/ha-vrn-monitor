@@ -17,10 +17,12 @@
         "title": "Optionen",
         "data": {
           "window_before_min": "Prüffenster (Minuten vor Abfahrt)",
+          "update_interval_s": "Abfrageintervall (Sekunden)",
           "active_entity": "Nur prüfen, solange diese Entität an ist"
         },
         "data_description": {
           "window_before_min": "Die API wird nur ab so vielen Minuten vor der planmäßigen Abfahrt bis zur Abfahrt abgefragt (ist der Bus verspätet, bis kurz nach der Prognose).",
+          "update_interval_s": "Wie oft die API abgefragt wird, solange eine Fahrt beobachtet wird. Der VRN erlaubt 2.500 Anfragen pro Stunde; jede Abfrage macht eine Anfrage pro Haltestelle (und je Abfahrten/Ankünfte).",
           "active_entity": "Ferien-Schalter: z. B. ein input_boolean oder Arbeitstag-Sensor. Ist er aus, sind alle Fahrten inaktiv."
         }
       }

@@ -61,16 +61,21 @@ async def test_options_flow(hass: HomeAssistant, entry):
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"window_before_min": 30, "active_entity": "input_boolean.schultag"}
+        result["flow_id"],
+        {"window_before_min": 30, "update_interval_s": 60, "active_entity": "input_boolean.schultag"},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {"window_before_min": 30, "active_entity": "input_boolean.schultag"}
+    assert entry.options == {
+        "window_before_min": 30,
+        "update_interval_s": 60,
+        "active_entity": "input_boolean.schultag",
+    }
 
 
 async def test_options_flow_active_entity_optional(hass: HomeAssistant, entry):
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"window_before_min": 45})
-    assert entry.options == {"window_before_min": 45}
+    assert entry.options == {"window_before_min": 45, "update_interval_s": 150}  # default interval
 
 
 # --- trip subentry ---------------------------------------------------------------------------
